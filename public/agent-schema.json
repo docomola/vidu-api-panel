@@ -1,0 +1,3440 @@
+{
+  "generatedAt": "2026-12-02T12:10:12.014Z",
+  "tool": "vidu-console",
+  "groups": [
+    "实时会话",
+    "流式编辑",
+    "知识库"
+  ],
+  "domains": [
+    {
+      "id": "video",
+      "name": "视频生成",
+      "count": 8,
+      "endpoints": [
+        "text2video",
+        "img2video",
+        "reference2video",
+        "start-end2video",
+        "template2video",
+        "template-story",
+        "upscale-new",
+        "prompt-recommendation"
+      ],
+      "groups": []
+    },
+    {
+      "id": "image",
+      "name": "图像生成",
+      "count": 1,
+      "endpoints": [
+        "reference2image"
+      ],
+      "groups": []
+    },
+    {
+      "id": "audio",
+      "name": "音频生成",
+      "count": 5,
+      "endpoints": [
+        "text2audio",
+        "timing2audio",
+        "voice-clone",
+        "voice-list",
+        "voice-del"
+      ],
+      "groups": []
+    },
+    {
+      "id": "human",
+      "name": "数字人",
+      "count": 7,
+      "endpoints": [
+        "s-avatar",
+        "s-editing",
+        "lip-sync",
+        "avatar-asset-create",
+        "avatar-asset-list",
+        "avatar-asset-get",
+        "avatar-asset-del"
+      ],
+      "groups": []
+    },
+    {
+      "id": "realtime",
+      "name": "实时互动",
+      "count": 13,
+      "endpoints": [],
+      "groups": [
+        {
+          "name": "实时会话",
+          "endpoints": [
+            "s3-live-create",
+            "s3-live-get",
+            "s3-live-list",
+            "s3-live-recording"
+          ]
+        },
+        {
+          "name": "流式编辑",
+          "endpoints": [
+            "s3-stream-create",
+            "s3-stream-recaption"
+          ]
+        },
+        {
+          "name": "知识库",
+          "endpoints": [
+            "kb-create",
+            "kb-list",
+            "kb-get",
+            "kb-del",
+            "kb-doc-add",
+            "kb-doc-list",
+            "kb-doc-del"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "name": "记忆库",
+      "count": 4,
+      "endpoints": [
+        "memory-create",
+        "memory-search",
+        "memory-list",
+        "memory-del"
+      ],
+      "groups": []
+    },
+    {
+      "id": "account",
+      "name": "账户与任务",
+      "count": 3,
+      "endpoints": [
+        "task-detail",
+        "task-cancel",
+        "credits"
+      ],
+      "groups": []
+    }
+  ],
+  "models": {
+    "viduq4": {
+      "label": "Vidu Q4 Preview",
+      "family": "Vidu Q4",
+      "dur": "1-16 秒",
+      "res": "540p / 720p / 1080p"
+    },
+    "viduq3-pro": {
+      "label": "Vidu Q3 Pro",
+      "family": "Vidu Q3",
+      "dur": "1-16 秒",
+      "res": "540p / 720p / 1080p"
+    },
+    "viduq3-turbo": {
+      "label": "Vidu Q3 Turbo",
+      "family": "Vidu Q3",
+      "dur": "1-16 秒",
+      "res": "540p / 720p / 1080p"
+    },
+    "viduq2": {
+      "label": "Vidu Q2",
+      "family": "Vidu Q2",
+      "dur": "1-10 秒",
+      "res": "540p / 720p / 1080p"
+    },
+    "viduq2-pro": {
+      "label": "Vidu Q2 Pro",
+      "family": "Vidu Q2",
+      "dur": "1-10 秒",
+      "res": "540p / 720p / 1080p"
+    },
+    "viduq2-turbo": {
+      "label": "Vidu Q2 Turbo",
+      "family": "Vidu Q2",
+      "dur": "1-10 秒",
+      "res": "540p / 720p / 1080p"
+    },
+    "viduq2-pro-fast": {
+      "label": "Vidu Q2 Pro Fast",
+      "family": "Vidu Q2",
+      "dur": "1-10 秒",
+      "res": "720p / 1080p"
+    },
+    "viduq1": {
+      "label": "Vidu Q1",
+      "family": "Vidu Q1",
+      "dur": "5 秒",
+      "res": "1080p"
+    },
+    "viduq1-classic": {
+      "label": "Vidu Q1 Classic",
+      "family": "Vidu Q1",
+      "dur": "5 秒",
+      "res": "1080p"
+    },
+    "vidu2.0": {
+      "label": "Vidu 2.0",
+      "family": "Vidu 2.x",
+      "dur": "4 / 8 秒",
+      "res": "360p / 720p / 1080p"
+    },
+    "vidu1.5": {
+      "label": "Vidu 1.5",
+      "family": "Vidu 2.x",
+      "dur": "4 / 8 秒",
+      "res": "360p / 720p / 1080p"
+    },
+    "audio1.0": {
+      "label": "Vidu Audio 1.0",
+      "family": "Vidu Audio",
+      "dur": "2-10 秒",
+      "res": "音频"
+    },
+    "vidu-s2": {
+      "label": "Vidu S2 Avatar",
+      "family": "Vidu S",
+      "dur": "跟随素材",
+      "res": "540p / 720p"
+    },
+    "vidu-s1": {
+      "label": "Vidu S1 Avatar",
+      "family": "Vidu S",
+      "dur": "跟随素材",
+      "res": "540p / 720p"
+    },
+    "vidu-s2-editing": {
+      "label": "Vidu S2 Editing",
+      "family": "Vidu S",
+      "dur": "跟随源视频",
+      "res": "540p"
+    },
+    "vidu-s3-avatar": {
+      "label": "Vidu S3 Avatar（内测）",
+      "family": "Vidu S3",
+      "dur": "跟随素材",
+      "res": "内测，待官方文档"
+    },
+    "vidu-s3-editing": {
+      "label": "Vidu S3 Editing（内测）",
+      "family": "Vidu S3",
+      "dur": "跟随源视频",
+      "res": "内测，待官方文档"
+    }
+  },
+  "errorHints": {
+    "BadRequest": "请求不合法",
+    "FieldLacking": "缺少必填字段",
+    "FieldUnwanted": "传入了不支持的字段",
+    "FieldItemCountOutOfRange": "字段数量超出限制",
+    "PageSizeOutOfRange": "图片尺寸/比例不符合要求（<50M，比例需小于 1:4）",
+    "ImageDownloadFailure": "无法下载图片，请检查 URL 是否可公开访问",
+    "ImageFormatInvalid": "图片格式不支持（png/jpeg/jpg/webp）",
+    "OperationInProcess": "请求正在处理中，稍后重试",
+    "ImageCheckBodyJointsFailed": "输入图人体检测失败，请换一张图",
+    "ImageCheckFaceFailed": "输入图人脸检测失败，请换一张图",
+    "ImageObjectsUndetected": "输入图人体/人脸遮挡过多，请换一张图",
+    "TaskPromptPolicyViolation": "提示词触发内容安全审核",
+    "AuditSubmitIllegal": "输入未通过安全审核",
+    "CreditInsufficient": "积分不足",
+    "CreationPolicyViolation": "生成结果触发风控",
+    "ModelUnavailable": "模型不可用，请检查 model 取值",
+    "UserCancelled": "任务已被取消",
+    "FieldInvalid": "参数未通过合法性校验",
+    "Unauthorized": "鉴权失败，请检查 API Key",
+    "Forbidden": "没有权限访问该资源",
+    "TaskNotFound": "任务 ID 不存在",
+    "CreationNotFound": "生成物 ID 不存在",
+    "NotFound": "请求的资源不存在",
+    "Conflict": "资源主键冲突",
+    "Canceled": "请求被客户端取消",
+    "QuotaExceeded": "超出并发上限，请联系商务",
+    "TooManyRequests": "请求过于频繁，请降低轮询频率",
+    "SystemThrottling": "资源超限，请稍后重试",
+    "InternalServiceFailure": "服务端内部错误，请稍后重试"
+  },
+  "endpoints": [
+    {
+      "id": "text2video",
+      "group": "视频生成",
+      "name": "文生视频",
+      "method": "POST",
+      "path": "/ent/v2/text2video",
+      "desc": "输入一段文本提示词生成视频，支持 Q 系列模型与音视频直出。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "model",
+          "label": "模型",
+          "type": "model",
+          "req": true,
+          "def": "viduq2",
+          "hint": "按族选择：Q4 / Q3 / Q2 / Q1 / 2.x",
+          "options": [
+            "viduq4",
+            "viduq3-pro",
+            "viduq3-turbo",
+            "viduq2",
+            "viduq2-pro",
+            "viduq2-turbo",
+            "viduq1",
+            "vidu1.5"
+          ]
+        },
+        {
+          "k": "style",
+          "label": "风格",
+          "type": "select",
+          "hint": "q2 起该参数不生效",
+          "options": [
+            "general",
+            "anime"
+          ],
+          "adv": true
+        },
+        {
+          "k": "prompt",
+          "label": "提示词",
+          "type": "textarea",
+          "req": true,
+          "hint": "最长 1500 字符",
+          "full": true,
+          "counter": 1500,
+          "placeholder": "输入详细的描述…"
+        },
+        {
+          "k": "duration",
+          "label": "时长（秒）",
+          "type": "number",
+          "hint": "随模型而定，见模型说明",
+          "max": 16
+        },
+        {
+          "k": "resolution",
+          "label": "分辨率",
+          "type": "pills",
+          "def": "720p",
+          "options": [
+            "540p",
+            "720p",
+            "1080p"
+          ]
+        },
+        {
+          "k": "aspect_ratio",
+          "label": "画面比例",
+          "type": "pills",
+          "def": "16:9",
+          "options": [
+            "16:9",
+            "9:16",
+            "4:3",
+            "3:4",
+            "1:1"
+          ]
+        },
+        {
+          "k": "seed",
+          "label": "随机种子",
+          "type": "number",
+          "hint": "0 或不传 = 随机",
+          "adv": true
+        },
+        {
+          "k": "movement_amplitude",
+          "label": "运动幅度",
+          "type": "select",
+          "options": [
+            "auto",
+            "small",
+            "medium",
+            "large"
+          ],
+          "adv": true
+        },
+        {
+          "k": "bgm",
+          "label": "背景音乐",
+          "type": "bool",
+          "hint": "自动挑选预设 BGM",
+          "adv": true
+        },
+        {
+          "k": "off_peak",
+          "label": "错峰模式",
+          "type": "bool",
+          "hint": "积分更省，48 小时内出片",
+          "adv": true
+        },
+        {
+          "k": "watermark",
+          "label": "添加水印",
+          "type": "bool",
+          "hint": "默认不加",
+          "adv": true
+        },
+        {
+          "k": "wm_position",
+          "label": "水印位置",
+          "type": "pills",
+          "hint": "1 左上 / 2 右上 / 3 右下 / 4 左下",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "adv": true,
+          "conditional": true
+        },
+        {
+          "k": "wm_url",
+          "label": "水印图片 URL",
+          "type": "text",
+          "full": true,
+          "placeholder": "https://…（不传则用默认水印）",
+          "adv": true,
+          "conditional": true
+        },
+        {
+          "k": "meta_data",
+          "label": "元数据（JSON 字符串）",
+          "type": "jsonstr",
+          "hint": "按字符串提交，编码后 ≤1MB；留空则用 Vidu 默认标识",
+          "full": true,
+          "placeholder": "{\"Label\":\"your_label\",\"ContentProducer\":\"…\"}",
+          "adv": true
+        },
+        {
+          "k": "callback_url",
+          "label": "回调地址",
+          "type": "text",
+          "full": true,
+          "placeholder": "https://your-domain.com/callback",
+          "adv": true
+        },
+        {
+          "k": "payload",
+          "label": "透传参数",
+          "type": "text",
+          "placeholder": "原样返回，便于对账",
+          "adv": true
+        }
+      ],
+      "sample": {
+        "model": "viduq2",
+        "prompt": "一只橘猫蹲在窗台上，阳光穿过玻璃，镜头缓慢推近，毛发细节清晰。",
+        "duration": 5,
+        "resolution": "720p"
+      }
+    },
+    {
+      "id": "img2video",
+      "group": "视频生成",
+      "name": "图生视频",
+      "method": "POST",
+      "path": "/ent/v2/img2video",
+      "desc": "以一张图片为首帧生成视频，支持镜头运动与音频直出。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "model",
+          "label": "模型",
+          "type": "model",
+          "req": true,
+          "def": "viduq2-turbo",
+          "hint": "pro 效果更好，turbo 更快，pro-fast 最便宜",
+          "options": [
+            "viduq4",
+            "viduq3-pro",
+            "viduq3-turbo",
+            "viduq2-pro",
+            "viduq2-pro-fast",
+            "viduq2-turbo",
+            "viduq2",
+            "viduq1",
+            "viduq1-classic",
+            "vidu2.0",
+            "vidu1.5"
+          ]
+        },
+        {
+          "k": "images",
+          "label": "首帧图片",
+          "type": "images",
+          "req": true,
+          "hint": "图片 URL 或 Base64（≤10MB），支持 png/jpg/webp",
+          "max": 1,
+          "full": true
+        },
+        {
+          "k": "prompt",
+          "label": "提示词",
+          "type": "textarea",
+          "req": true,
+          "hint": "最长 1500 字符",
+          "full": true,
+          "counter": 1500,
+          "placeholder": "输入详细的描述…"
+        },
+        {
+          "k": "duration",
+          "label": "时长（秒）",
+          "type": "number",
+          "hint": "q2 1-10；q1 固定 5；2.x 为 4/8",
+          "max": 16
+        },
+        {
+          "k": "resolution",
+          "label": "分辨率",
+          "type": "pills",
+          "def": "720p",
+          "options": [
+            "360p",
+            "540p",
+            "720p",
+            "1080p"
+          ]
+        },
+        {
+          "k": "movement_amplitude",
+          "label": "运动幅度",
+          "type": "select",
+          "options": [
+            "auto",
+            "small",
+            "medium",
+            "large"
+          ],
+          "adv": true
+        },
+        {
+          "k": "seed",
+          "label": "随机种子",
+          "type": "number",
+          "hint": "0 或不传 = 随机",
+          "adv": true
+        },
+        {
+          "k": "audio",
+          "label": "音视频直出",
+          "type": "bool",
+          "hint": "开启后 voice_id 才生效，且不支持错峰"
+        },
+        {
+          "k": "voice_id",
+          "label": "音色 ID",
+          "type": "text",
+          "placeholder": "留空由系统推荐",
+          "adv": true,
+          "conditional": true
+        },
+        {
+          "k": "is_rec",
+          "label": "推荐提示词",
+          "type": "bool",
+          "hint": "额外消耗 10 积分",
+          "adv": true
+        },
+        {
+          "k": "bgm",
+          "label": "背景音乐",
+          "type": "bool",
+          "hint": "自动挑选预设 BGM",
+          "adv": true
+        },
+        {
+          "k": "off_peak",
+          "label": "错峰模式",
+          "type": "bool",
+          "hint": "积分更省，48 小时内出片",
+          "adv": true
+        },
+        {
+          "k": "watermark",
+          "label": "添加水印",
+          "type": "bool",
+          "hint": "默认不加",
+          "adv": true
+        },
+        {
+          "k": "wm_position",
+          "label": "水印位置",
+          "type": "pills",
+          "hint": "1 左上 / 2 右上 / 3 右下 / 4 左下",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "adv": true,
+          "conditional": true
+        },
+        {
+          "k": "wm_url",
+          "label": "水印图片 URL",
+          "type": "text",
+          "full": true,
+          "placeholder": "https://…（不传则用默认水印）",
+          "adv": true,
+          "conditional": true
+        },
+        {
+          "k": "meta_data",
+          "label": "元数据（JSON 字符串）",
+          "type": "jsonstr",
+          "hint": "按字符串提交，编码后 ≤1MB；留空则用 Vidu 默认标识",
+          "full": true,
+          "placeholder": "{\"Label\":\"your_label\",\"ContentProducer\":\"…\"}",
+          "adv": true
+        },
+        {
+          "k": "callback_url",
+          "label": "回调地址",
+          "type": "text",
+          "full": true,
+          "placeholder": "https://your-domain.com/callback",
+          "adv": true
+        },
+        {
+          "k": "payload",
+          "label": "透传参数",
+          "type": "text",
+          "placeholder": "原样返回，便于对账",
+          "adv": true
+        }
+      ],
+      "sample": {
+        "model": "viduq2-turbo",
+        "prompt": "镜头缓慢推近，人物微笑并轻轻转头。"
+      }
+    },
+    {
+      "id": "reference2video",
+      "group": "视频生成",
+      "name": "参考生视频",
+      "method": "POST",
+      "path": "/ent/v2/reference2video",
+      "desc": "上传 1-7 张参考图，保持主体一致性生成视频。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "model",
+          "label": "模型",
+          "type": "model",
+          "req": true,
+          "def": "viduq2",
+          "hint": "q 系列最多 7 张参考图；2.x 最多 3 张",
+          "options": [
+            "viduq4",
+            "viduq3-pro",
+            "viduq3-turbo",
+            "viduq2",
+            "viduq1",
+            "vidu2.0",
+            "vidu1.5"
+          ]
+        },
+        {
+          "k": "images",
+          "label": "参考图片",
+          "type": "images",
+          "req": true,
+          "hint": "1-7 张，主体越清晰一致性越好",
+          "max": 7,
+          "full": true
+        },
+        {
+          "k": "prompt",
+          "label": "提示词",
+          "type": "textarea",
+          "req": true,
+          "hint": "描述主体动作与场景",
+          "full": true,
+          "counter": 2000,
+          "placeholder": "输入详细的描述…"
+        },
+        {
+          "k": "duration",
+          "label": "时长（秒）",
+          "type": "number",
+          "hint": "q2：1-10；q3：1-16；q1：5；2.0：4",
+          "max": 16
+        },
+        {
+          "k": "aspect_ratio",
+          "label": "画面比例",
+          "type": "pills",
+          "def": "16:9",
+          "hint": "4:3 / 3:4 仅 q 系列支持",
+          "options": [
+            "16:9",
+            "9:16",
+            "4:3",
+            "3:4",
+            "1:1"
+          ]
+        },
+        {
+          "k": "resolution",
+          "label": "分辨率",
+          "type": "pills",
+          "def": "720p",
+          "options": [
+            "360p",
+            "540p",
+            "720p",
+            "1080p"
+          ]
+        },
+        {
+          "k": "movement_amplitude",
+          "label": "运动幅度",
+          "type": "select",
+          "options": [
+            "auto",
+            "small",
+            "medium",
+            "large"
+          ],
+          "adv": true
+        },
+        {
+          "k": "seed",
+          "label": "随机种子",
+          "type": "number",
+          "hint": "0 或不传 = 随机",
+          "adv": true
+        },
+        {
+          "k": "bgm",
+          "label": "背景音乐",
+          "type": "bool",
+          "hint": "自动挑选预设 BGM",
+          "adv": true
+        },
+        {
+          "k": "off_peak",
+          "label": "错峰模式",
+          "type": "bool",
+          "hint": "积分更省，48 小时内出片",
+          "adv": true
+        },
+        {
+          "k": "watermark",
+          "label": "添加水印",
+          "type": "bool",
+          "hint": "默认不加",
+          "adv": true
+        },
+        {
+          "k": "wm_position",
+          "label": "水印位置",
+          "type": "pills",
+          "hint": "1 左上 / 2 右上 / 3 右下 / 4 左下",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "adv": true,
+          "conditional": true
+        },
+        {
+          "k": "wm_url",
+          "label": "水印图片 URL",
+          "type": "text",
+          "full": true,
+          "placeholder": "https://…（不传则用默认水印）",
+          "adv": true,
+          "conditional": true
+        },
+        {
+          "k": "meta_data",
+          "label": "元数据（JSON 字符串）",
+          "type": "jsonstr",
+          "hint": "按字符串提交，编码后 ≤1MB；留空则用 Vidu 默认标识",
+          "full": true,
+          "placeholder": "{\"Label\":\"your_label\",\"ContentProducer\":\"…\"}",
+          "adv": true
+        },
+        {
+          "k": "callback_url",
+          "label": "回调地址",
+          "type": "text",
+          "full": true,
+          "placeholder": "https://your-domain.com/callback",
+          "adv": true
+        },
+        {
+          "k": "payload",
+          "label": "透传参数",
+          "type": "text",
+          "placeholder": "原样返回，便于对账",
+          "adv": true
+        }
+      ],
+      "sample": {
+        "model": "viduq2",
+        "prompt": "画面中的两个主体相视而笑，镜头环绕半圈。"
+      }
+    },
+    {
+      "id": "start-end2video",
+      "group": "视频生成",
+      "name": "首尾帧",
+      "method": "POST",
+      "path": "/ent/v2/start-end2video",
+      "desc": "给定首帧与尾帧图片，生成两者之间的过渡视频。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "model",
+          "label": "模型",
+          "type": "model",
+          "req": true,
+          "def": "viduq2-turbo",
+          "hint": "首尾帧建议使用同一模型族的参数",
+          "options": [
+            "viduq4",
+            "viduq3-pro",
+            "viduq3-turbo",
+            "viduq2-pro",
+            "viduq2-pro-fast",
+            "viduq2-turbo",
+            "viduq2",
+            "viduq1",
+            "viduq1-classic",
+            "vidu2.0",
+            "vidu1.5"
+          ]
+        },
+        {
+          "k": "images",
+          "label": "首帧 + 尾帧",
+          "type": "images",
+          "req": true,
+          "hint": "第 1 张为首帧、第 2 张为尾帧，分辨率需相近（比例 0.8~1.25）",
+          "max": 2,
+          "full": true
+        },
+        {
+          "k": "prompt",
+          "label": "提示词",
+          "type": "textarea",
+          "req": true,
+          "hint": "描述过渡过程中的动作",
+          "full": true,
+          "counter": 2000,
+          "placeholder": "输入详细的描述…"
+        },
+        {
+          "k": "duration",
+          "label": "时长（秒）",
+          "type": "number",
+          "hint": "q2 系列 1-8 秒",
+          "max": 16
+        },
+        {
+          "k": "resolution",
+          "label": "分辨率",
+          "type": "pills",
+          "def": "720p",
+          "options": [
+            "360p",
+            "540p",
+            "720p",
+            "1080p"
+          ]
+        },
+        {
+          "k": "movement_amplitude",
+          "label": "运动幅度",
+          "type": "select",
+          "options": [
+            "auto",
+            "small",
+            "medium",
+            "large"
+          ],
+          "adv": true
+        },
+        {
+          "k": "seed",
+          "label": "随机种子",
+          "type": "number",
+          "hint": "0 或不传 = 随机",
+          "adv": true
+        },
+        {
+          "k": "is_rec",
+          "label": "推荐提示词",
+          "type": "bool",
+          "hint": "额外消耗 10 积分"
+        },
+        {
+          "k": "bgm",
+          "label": "背景音乐",
+          "type": "bool",
+          "hint": "自动挑选预设 BGM",
+          "adv": true
+        },
+        {
+          "k": "off_peak",
+          "label": "错峰模式",
+          "type": "bool",
+          "hint": "积分更省，48 小时内出片",
+          "adv": true
+        },
+        {
+          "k": "watermark",
+          "label": "添加水印",
+          "type": "bool",
+          "hint": "默认不加",
+          "adv": true
+        },
+        {
+          "k": "wm_position",
+          "label": "水印位置",
+          "type": "pills",
+          "hint": "1 左上 / 2 右上 / 3 右下 / 4 左下",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "adv": true,
+          "conditional": true
+        },
+        {
+          "k": "wm_url",
+          "label": "水印图片 URL",
+          "type": "text",
+          "full": true,
+          "placeholder": "https://…（不传则用默认水印）",
+          "adv": true,
+          "conditional": true
+        },
+        {
+          "k": "meta_data",
+          "label": "元数据（JSON 字符串）",
+          "type": "jsonstr",
+          "hint": "按字符串提交，编码后 ≤1MB；留空则用 Vidu 默认标识",
+          "full": true,
+          "placeholder": "{\"Label\":\"your_label\",\"ContentProducer\":\"…\"}",
+          "adv": true
+        },
+        {
+          "k": "callback_url",
+          "label": "回调地址",
+          "type": "text",
+          "full": true,
+          "placeholder": "https://your-domain.com/callback",
+          "adv": true
+        },
+        {
+          "k": "payload",
+          "label": "透传参数",
+          "type": "text",
+          "placeholder": "原样返回，便于对账",
+          "adv": true
+        }
+      ],
+      "sample": {
+        "model": "viduq2-turbo",
+        "prompt": "镜头拉近，鸟振翅向右飞出画面。"
+      }
+    },
+    {
+      "id": "template2video",
+      "group": "视频生成",
+      "name": "场景模板",
+      "method": "POST",
+      "path": "/ent/v2/template2video",
+      "desc": "使用预设玩法模板（如拥抱、亲吻、与兽同行）快速出片。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "template",
+          "label": "模板",
+          "type": "combo",
+          "req": true,
+          "hint": "不同模板支持的参数不同",
+          "full": true,
+          "options": [
+            "hugging",
+            "kissing",
+            "beast_companion",
+            "exotic_princess",
+            "subject_3",
+            "pubg_winner_hit"
+          ],
+          "placeholder": "模板枚举值，见场景示例中心"
+        },
+        {
+          "k": "images",
+          "label": "图片",
+          "type": "images",
+          "req": true,
+          "max": 3,
+          "full": true
+        },
+        {
+          "k": "prompt",
+          "label": "提示词",
+          "type": "textarea",
+          "req": false,
+          "hint": "subject_3 / pubg_winner_hit 可留空",
+          "full": true,
+          "counter": 2000,
+          "placeholder": "输入详细的描述…"
+        },
+        {
+          "k": "aspect_ratio",
+          "label": "画面比例",
+          "type": "pills",
+          "def": "16:9",
+          "options": [
+            "16:9",
+            "9:16"
+          ]
+        },
+        {
+          "k": "area",
+          "label": "地域（异域公主）",
+          "type": "select",
+          "options": [
+            "auto",
+            "denmark",
+            "uk",
+            "africa",
+            "china",
+            "mexico",
+            "switzerland",
+            "russia",
+            "italy",
+            "korea",
+            "thailand",
+            "india",
+            "japan"
+          ],
+          "adv": true,
+          "conditional": true
+        },
+        {
+          "k": "beast",
+          "label": "动物（与兽同行）",
+          "type": "select",
+          "options": [
+            "auto",
+            "bear",
+            "tiger",
+            "elk",
+            "snake",
+            "lion",
+            "wolf"
+          ],
+          "adv": true,
+          "conditional": true
+        },
+        {
+          "k": "seed",
+          "label": "随机种子",
+          "type": "number",
+          "hint": "0 或不传 = 随机",
+          "adv": true
+        },
+        {
+          "k": "bgm",
+          "label": "背景音乐",
+          "type": "bool",
+          "hint": "自动挑选预设 BGM",
+          "adv": true
+        },
+        {
+          "k": "watermark",
+          "label": "添加水印",
+          "type": "bool",
+          "hint": "默认不加",
+          "adv": true
+        },
+        {
+          "k": "wm_position",
+          "label": "水印位置",
+          "type": "pills",
+          "hint": "1 左上 / 2 右上 / 3 右下 / 4 左下",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "adv": true,
+          "conditional": true
+        },
+        {
+          "k": "wm_url",
+          "label": "水印图片 URL",
+          "type": "text",
+          "full": true,
+          "placeholder": "https://…（不传则用默认水印）",
+          "adv": true,
+          "conditional": true
+        },
+        {
+          "k": "meta_data",
+          "label": "元数据（JSON 字符串）",
+          "type": "jsonstr",
+          "hint": "按字符串提交，编码后 ≤1MB；留空则用 Vidu 默认标识",
+          "full": true,
+          "placeholder": "{\"Label\":\"your_label\",\"ContentProducer\":\"…\"}",
+          "adv": true
+        },
+        {
+          "k": "callback_url",
+          "label": "回调地址",
+          "type": "text",
+          "full": true,
+          "placeholder": "https://your-domain.com/callback",
+          "adv": true
+        },
+        {
+          "k": "payload",
+          "label": "透传参数",
+          "type": "text",
+          "placeholder": "原样返回，便于对账",
+          "adv": true
+        }
+      ],
+      "sample": {
+        "template": "hugging",
+        "prompt": "画面中的两个主体转向彼此，并开始拥抱。"
+      }
+    },
+    {
+      "id": "template-story",
+      "group": "视频生成",
+      "name": "模板成片",
+      "method": "POST",
+      "path": "/ent/v2/template-story",
+      "desc": "按故事模板把多张图片剪辑成短片。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "story",
+          "label": "故事模板",
+          "type": "pills",
+          "req": true,
+          "def": "love_story",
+          "options": [
+            "love_story",
+            "workday_feels"
+          ]
+        },
+        {
+          "k": "images",
+          "label": "图片",
+          "type": "images",
+          "req": true,
+          "hint": "建议 3-4 张，按叙事顺序上传",
+          "max": 4,
+          "full": true
+        },
+        {
+          "k": "payload",
+          "label": "透传参数",
+          "type": "text",
+          "placeholder": "原样返回，便于对账",
+          "adv": true
+        },
+        {
+          "k": "callback_url",
+          "label": "回调地址",
+          "type": "text",
+          "full": true,
+          "placeholder": "https://your-domain.com/callback",
+          "adv": true
+        }
+      ],
+      "sample": {
+        "story": "love_story"
+      }
+    },
+    {
+      "id": "upscale-new",
+      "group": "视频生成",
+      "name": "智能超清",
+      "method": "POST",
+      "path": "/ent/v2/upscale-new",
+      "desc": "对已有视频做超分辨率增强，支持 1080p / 2K / 4K / 8K。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "video_url",
+          "label": "视频 URL",
+          "type": "text",
+          "full": true,
+          "placeholder": "https://…（mp4/mov/mkv 等，≤300 秒）"
+        },
+        {
+          "k": "video_creation_id",
+          "label": "生成物 ID",
+          "type": "text",
+          "hint": "两个至少传一个",
+          "full": true,
+          "placeholder": "使用 Vidu 生成视频的 creation id，优先级高于 URL"
+        },
+        {
+          "k": "upscale_resolution",
+          "label": "目标分辨率",
+          "type": "pills",
+          "def": "1080p",
+          "hint": "必须高于原视频",
+          "options": [
+            "1080p",
+            "2K",
+            "4K",
+            "8K"
+          ]
+        },
+        {
+          "k": "payload",
+          "label": "透传参数",
+          "type": "text",
+          "placeholder": "原样返回，便于对账",
+          "adv": true
+        },
+        {
+          "k": "callback_url",
+          "label": "回调地址",
+          "type": "text",
+          "full": true,
+          "placeholder": "https://your-domain.com/callback",
+          "adv": true
+        }
+      ],
+      "sample": {
+        "upscale_resolution": "1080p"
+      }
+    },
+    {
+      "id": "s-avatar",
+      "group": "数字人",
+      "name": "数字人 · S2",
+      "method": "POST",
+      "path": "/ent/s_avatar/offline",
+      "desc": "一张角色图 + 一段音频（或说话文本），异步生成口型与动作对齐的说话视频。实测 40 秒～2 分钟。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "__mode",
+          "label": "驱动方式",
+          "type": "pills",
+          "def": "audio",
+          "hint": "音频驱动按音频实际时长出片；文本驱动由系统合成语音后驱动",
+          "options": [
+            {
+              "value": "audio",
+              "label": "音频驱动"
+            },
+            {
+              "value": "text",
+              "label": "文本驱动"
+            }
+          ],
+          "uiOnly": true
+        },
+        {
+          "k": "model",
+          "label": "模型",
+          "type": "model",
+          "req": true,
+          "def": "vidu-s2",
+          "hint": "S2 动作与口型更自然；S1 更稳，不支持复杂动作；S3 内测中，模型 ID 待官方确认，需账号白名单，未开通会返回「模型未登记」",
+          "options": [
+            "vidu-s2",
+            "vidu-s3-avatar",
+            "vidu-s1"
+          ]
+        },
+        {
+          "k": "image",
+          "label": "角色图",
+          "type": "images",
+          "req": true,
+          "hint": "单人正脸清晰图，PNG / JPG / WEBP，≤50MB；全身、半身均可",
+          "max": 1,
+          "single": true,
+          "full": true
+        },
+        {
+          "k": "audio",
+          "label": "驱动音频",
+          "type": "audio",
+          "req": true,
+          "hint": "支持 mp3 / wav / m4a 公网 URL，或选本地文件转 Base64；与文本同时存在时以音频为准",
+          "full": true,
+          "conditional": true
+        },
+        {
+          "k": "text",
+          "label": "说话文本",
+          "type": "textarea",
+          "req": true,
+          "hint": "最长 10000 字符；文本模式按合成语音时长计费",
+          "full": true,
+          "counter": 10000,
+          "placeholder": "输入角色要说的内容，系统会合成语音并驱动口型",
+          "conditional": true
+        },
+        {
+          "k": "voice",
+          "label": "音色",
+          "type": "select",
+          "hint": "仅文本模式生效；不传则由系统挑默认音色，其他语种见官方音色列表",
+          "options": [
+            {
+              "value": "female-shaonv",
+              "label": "少女音色（女）"
+            },
+            {
+              "value": "female-yujie",
+              "label": "御姐音色（女）"
+            },
+            {
+              "value": "female-chengshu",
+              "label": "成熟女性音色（女）"
+            },
+            {
+              "value": "female-tianmei",
+              "label": "甜美女性音色（女）"
+            },
+            {
+              "value": "male-qn-qingse",
+              "label": "青涩青年音色（男）"
+            },
+            {
+              "value": "male-qn-jingying",
+              "label": "精英青年音色（男）"
+            },
+            {
+              "value": "male-qn-badao",
+              "label": "霸道青年音色（男）"
+            },
+            {
+              "value": "male-qn-daxuesheng",
+              "label": "青年大学生音色（男）"
+            },
+            {
+              "value": "female-shaonv-jingpin",
+              "label": "少女音色 beta（女）"
+            },
+            {
+              "value": "female-yujie-jingpin",
+              "label": "御姐音色 beta（女）"
+            },
+            {
+              "value": "male-qn-jingying-jingpin",
+              "label": "精英青年音色 beta（男）"
+            },
+            {
+              "value": "clever_boy",
+              "label": "聪明男童"
+            },
+            {
+              "value": "cute_boy",
+              "label": "可爱男童"
+            },
+            {
+              "value": "lovely_girl",
+              "label": "萌萌女童"
+            },
+            {
+              "value": "cartoon_pig",
+              "label": "卡通猪小琪（角色）"
+            },
+            {
+              "value": "Robot_Armor",
+              "label": "机甲（角色）"
+            },
+            {
+              "value": "Chinese_News_Anchor",
+              "label": "新闻女声（女）"
+            },
+            {
+              "value": "Chinese_Male_Announcer",
+              "label": "播音男声（男）"
+            },
+            {
+              "value": "Chinese_Reliable_Executive",
+              "label": "沉稳高管（男）"
+            },
+            {
+              "value": "Chinese_Wise_Women",
+              "label": "知性姐姐（女）"
+            },
+            {
+              "value": "Chinese_Warm_Bestie",
+              "label": "暖心闺蜜（女）"
+            },
+            {
+              "value": "Chinese_Gentleman",
+              "label": "温和男声（男）"
+            },
+            {
+              "value": "Chinese_Humorous_Elder",
+              "label": "幽默老人（男）"
+            },
+            {
+              "value": "Chinese_Kind-hearted_Elder",
+              "label": "六十多岁的奶奶（女）"
+            },
+            {
+              "value": "Chinese_HK_Flight_Attendant",
+              "label": "空姐（港式普通话）"
+            },
+            {
+              "value": "junlang_nanyou",
+              "label": "俊朗男友（男）"
+            },
+            {
+              "value": "tianxin_xiaoling",
+              "label": "甜心小玲（女）"
+            },
+            {
+              "value": "qiaopi_mengmei",
+              "label": "俏皮萌妹（女）"
+            }
+          ],
+          "adv": true,
+          "conditional": true
+        },
+        {
+          "k": "resolution",
+          "label": "分辨率",
+          "type": "pills",
+          "def": "540p",
+          "options": [
+            "540p",
+            "720p"
+          ]
+        },
+        {
+          "k": "timeline",
+          "label": "动作时间轴",
+          "type": "jsonstr",
+          "hint": "JSON 对象，自动序列化成字符串提交；不填则由系统按音频自动编排动作",
+          "full": true,
+          "placeholder": "{\"actions\":[{\"text\":\"比个心\",\"time_range\":[2,10]}]}",
+          "adv": true
+        },
+        {
+          "k": "watermark",
+          "label": "添加水印",
+          "type": "bool",
+          "hint": "与视频接口相反：数字人默认开启，只有显式传 false 才关闭",
+          "adv": true
+        },
+        {
+          "k": "wm_position",
+          "label": "AI 标识位置",
+          "type": "pills",
+          "hint": "仅 watermark=true 时生效；Vidu 品牌水印固定右下角",
+          "options": [
+            {
+              "value": "top_left",
+              "label": "左上"
+            },
+            {
+              "value": "top_right",
+              "label": "右上"
+            },
+            {
+              "value": "bottom_left",
+              "label": "左下"
+            },
+            {
+              "value": "bottom_right",
+              "label": "右下"
+            }
+          ],
+          "adv": true,
+          "conditional": true
+        },
+        {
+          "k": "wm_url",
+          "label": "自定义水印图 URL",
+          "type": "text",
+          "full": true,
+          "placeholder": "https://…（不传则用默认水印）",
+          "adv": true,
+          "conditional": true
+        },
+        {
+          "k": "meta_data",
+          "label": "元数据（JSON 字符串）",
+          "type": "jsonstr",
+          "hint": "原样回传，便于对账",
+          "full": true,
+          "placeholder": "{\"Label\":\"your_label\"}",
+          "adv": true
+        },
+        {
+          "k": "callback_url",
+          "label": "回调地址",
+          "type": "text",
+          "full": true,
+          "placeholder": "https://your-domain.com/callback",
+          "adv": true
+        },
+        {
+          "k": "payload",
+          "label": "透传参数",
+          "type": "text",
+          "placeholder": "原样返回，便于对账",
+          "adv": true
+        }
+      ],
+      "sample": {}
+    },
+    {
+      "id": "s-editing",
+      "group": "视频编辑",
+      "name": "视频编辑 · S2",
+      "method": "POST",
+      "path": "/ent/s_editing/offline",
+      "desc": "给一段源视频 + 按时间排列的场景切换，异步生成换风格 / 换装 / 换主体 / 换背景后的成片。S3 内测的编辑能力沿用同一套动作结构。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "model",
+          "label": "模型",
+          "type": "model",
+          "req": true,
+          "def": "vidu-s2-editing",
+          "hint": "缺省 vidu-s2-editing；S3 内测中，模型 ID 待官方确认，需账号白名单，未开通会返回「模型未登记」",
+          "options": [
+            "vidu-s2-editing",
+            "vidu-s3-editing"
+          ]
+        },
+        {
+          "k": "video",
+          "label": "源视频",
+          "type": "text",
+          "req": true,
+          "hint": "MP4 / H.264，短边 540p、24fps，≤1 GiB、≤30 分钟；不支持 base64",
+          "full": true,
+          "placeholder": "https://…/source.mp4 或 ssupload id"
+        },
+        {
+          "k": "actions",
+          "label": "场景切换（JSON 数组）",
+          "type": "json",
+          "req": true,
+          "def": "[\n  { \"time_s\": 0, \"image_uri\": \"https://example.com/style.jpg\", \"editing_type\": \"style_transfer\" }\n]",
+          "hint": "1-32 条；首条 time_s 必须为 0，之后严格递增。editing_type：style_transfer 换风格 / virtual_tryon 试衣 / subject_replacement 换主体 / background_replacement 换背景",
+          "full": true,
+          "placeholder": "[\n  { \"time_s\": 0, \"image_uri\": \"https://…/style.jpg\", \"editing_type\": \"style_transfer\" }\n]"
+        },
+        {
+          "k": "resolution",
+          "label": "输出分辨率",
+          "type": "pills",
+          "def": "540p",
+          "hint": "文档标默认 540p，响应里回显也是 540p，先按 540p 测",
+          "options": [
+            "540p",
+            "720p",
+            "1080p",
+            "2K"
+          ]
+        },
+        {
+          "k": "watermark",
+          "label": "添加水印",
+          "type": "bool",
+          "def": true,
+          "hint": "与视频接口相反：编辑默认开启，要关需显式传 false",
+          "adv": true
+        },
+        {
+          "k": "wm_position",
+          "label": "AI 标识位置",
+          "type": "pills",
+          "hint": "仅 watermark=true 时生效；Vidu 品牌水印固定右下角",
+          "options": [
+            {
+              "value": "top_left",
+              "label": "左上"
+            },
+            {
+              "value": "top_right",
+              "label": "右上"
+            },
+            {
+              "value": "bottom_left",
+              "label": "左下"
+            },
+            {
+              "value": "bottom_right",
+              "label": "右下"
+            }
+          ],
+          "adv": true,
+          "conditional": true
+        },
+        {
+          "k": "wm_url",
+          "label": "自定义水印图 URL",
+          "type": "text",
+          "full": true,
+          "placeholder": "https://…（不传则用默认水印）",
+          "adv": true,
+          "conditional": true
+        },
+        {
+          "k": "meta_data",
+          "label": "元数据（JSON 字符串）",
+          "type": "jsonstr",
+          "hint": "原样回传，便于对账",
+          "full": true,
+          "placeholder": "{\"Label\":\"your_label\"}",
+          "adv": true
+        },
+        {
+          "k": "callback_url",
+          "label": "回调地址",
+          "type": "text",
+          "full": true,
+          "placeholder": "https://your-domain.com/callback",
+          "adv": true
+        },
+        {
+          "k": "payload",
+          "label": "透传参数",
+          "type": "text",
+          "placeholder": "原样返回，便于对账",
+          "adv": true
+        }
+      ],
+      "sample": {}
+    },
+    {
+      "id": "lip-sync",
+      "group": "视频生成",
+      "name": "对口型",
+      "method": "POST",
+      "path": "/ent/v2/lip-sync",
+      "desc": "让视频中的人物按音频或文本说话，自动对齐口型。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "video_url",
+          "label": "原视频 URL",
+          "type": "text",
+          "req": true,
+          "full": true,
+          "placeholder": "https://…（mp4/mov/avi，1-600 秒）"
+        },
+        {
+          "k": "audio_url",
+          "label": "音频 URL",
+          "type": "text",
+          "hint": "与文本二选一，同时存在时以音频为准",
+          "full": true,
+          "placeholder": "https://…（wav/mp3/m4a，≤100MB）"
+        },
+        {
+          "k": "text",
+          "label": "口播文本",
+          "type": "textarea",
+          "full": true,
+          "placeholder": "4-2000 字符"
+        },
+        {
+          "k": "character_id",
+          "label": "音色 ID",
+          "type": "text",
+          "hint": "仅文本驱动时生效",
+          "placeholder": "如 male_1",
+          "adv": true
+        },
+        {
+          "k": "language",
+          "label": "语种",
+          "type": "text",
+          "placeholder": "如 zh / en",
+          "adv": true
+        },
+        {
+          "k": "speed",
+          "label": "语速",
+          "type": "number",
+          "hint": "0.5-1.5，默认 1.0",
+          "max": 1.5,
+          "adv": true
+        },
+        {
+          "k": "volume",
+          "label": "音量",
+          "type": "number",
+          "hint": "0 为正常音量",
+          "max": 10,
+          "adv": true
+        },
+        {
+          "k": "callback_url",
+          "label": "回调地址",
+          "type": "text",
+          "full": true,
+          "placeholder": "https://your-domain.com/callback",
+          "adv": true
+        }
+      ],
+      "sample": {
+        "text": "你好，欢迎使用 Vidu 开放平台。"
+      }
+    },
+    {
+      "id": "text2audio",
+      "group": "音频生成",
+      "name": "文生音频",
+      "method": "POST",
+      "path": "/ent/v2/text2audio",
+      "desc": "根据文本描述生成 2-10 秒音效或环境声。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "model",
+          "label": "模型",
+          "type": "model",
+          "req": true,
+          "def": "audio1.0",
+          "options": [
+            "audio1.0"
+          ]
+        },
+        {
+          "k": "prompt",
+          "label": "提示词",
+          "type": "textarea",
+          "req": true,
+          "hint": "描述音效，最长 1500 字符",
+          "full": true,
+          "counter": 1500,
+          "placeholder": "输入详细的描述…"
+        },
+        {
+          "k": "duration",
+          "label": "时长（秒）",
+          "type": "number",
+          "def": 10,
+          "max": 10
+        },
+        {
+          "k": "seed",
+          "label": "随机种子",
+          "type": "number",
+          "hint": "0 或不传 = 随机",
+          "adv": true
+        },
+        {
+          "k": "callback_url",
+          "label": "回调地址",
+          "type": "text",
+          "full": true,
+          "placeholder": "https://your-domain.com/callback",
+          "adv": true
+        }
+      ],
+      "sample": {
+        "model": "audio1.0",
+        "prompt": "清晨的鸟叫声，远处有轻微的风声。",
+        "duration": 10
+      }
+    },
+    {
+      "id": "timing2audio",
+      "group": "音频生成",
+      "name": "可控文生音效",
+      "method": "POST",
+      "path": "/ent/v2/timing2audio",
+      "desc": "按时间轴描述多个音效事件，支持事件重叠。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "model",
+          "label": "模型",
+          "type": "model",
+          "req": true,
+          "def": "audio1.0",
+          "options": [
+            "audio1.0"
+          ]
+        },
+        {
+          "k": "timing_prompts",
+          "label": "时间轴事件（JSON 数组）",
+          "type": "json",
+          "req": true,
+          "def": "[\n  { \"from\": 0, \"to\": 3, \"prompt\": \"清晨的鸟叫声\" },\n  { \"from\": 3, \"to\": 6, \"prompt\": \"远处火车驶过\" }\n]",
+          "hint": "from / to 需在 0~duration 内",
+          "full": true,
+          "placeholder": "[\n  { \"from\": 0, \"to\": 3, \"prompt\": \"清晨的鸟叫声\" },\n  { \"from\": 3, \"to\": 6, \"prompt\": \"火车驶过\" }\n]"
+        },
+        {
+          "k": "duration",
+          "label": "时长（秒）",
+          "type": "number",
+          "def": 10,
+          "max": 10
+        },
+        {
+          "k": "seed",
+          "label": "随机种子",
+          "type": "number",
+          "hint": "0 或不传 = 随机",
+          "adv": true
+        },
+        {
+          "k": "callback_url",
+          "label": "回调地址",
+          "type": "text",
+          "full": true,
+          "placeholder": "https://your-domain.com/callback",
+          "adv": true
+        }
+      ],
+      "sample": {
+        "model": "audio1.0",
+        "duration": 10
+      }
+    },
+    {
+      "id": "prompt-recommendation",
+      "group": "辅助工具",
+      "name": "推荐提示词",
+      "method": "POST",
+      "path": "/ent/v2/img2video-prompt-recommendation",
+      "desc": "上传一张图片，返回可直接使用的图生视频/模板提示词。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "images",
+          "label": "输入图片",
+          "type": "images",
+          "req": true,
+          "max": 1,
+          "full": true
+        },
+        {
+          "k": "type",
+          "label": "推荐类型",
+          "type": "chips",
+          "req": true,
+          "def": [
+            "img2video"
+          ],
+          "full": true,
+          "options": [
+            "img2video",
+            "template"
+          ]
+        },
+        {
+          "k": "count",
+          "label": "返回条数",
+          "type": "number",
+          "def": 5,
+          "hint": "两种类型各返回 count 条",
+          "max": 10
+        },
+        {
+          "k": "resolution",
+          "label": "目标分辨率",
+          "type": "select",
+          "def": "360p",
+          "options": [
+            "360p",
+            "720p"
+          ]
+        }
+      ],
+      "sample": {
+        "type": [
+          "img2video",
+          "template"
+        ],
+        "count": 5
+      }
+    },
+    {
+      "id": "reference2image",
+      "group": "图片生成",
+      "name": "参考生图",
+      "method": "POST",
+      "path": "/ent/v2/reference2image",
+      "desc": "以 1-7 张参考图生成主体一致的图片。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "model",
+          "label": "模型",
+          "type": "model",
+          "req": true,
+          "def": "viduq1",
+          "hint": "当前仅 viduq1 支持参考生图",
+          "options": [
+            "viduq1"
+          ]
+        },
+        {
+          "k": "images",
+          "label": "参考图片",
+          "type": "images",
+          "req": true,
+          "max": 7,
+          "full": true
+        },
+        {
+          "k": "prompt",
+          "label": "提示词",
+          "type": "textarea",
+          "req": true,
+          "hint": "最长 2000 字符",
+          "full": true,
+          "counter": 2000,
+          "placeholder": "输入详细的描述…"
+        },
+        {
+          "k": "aspect_ratio",
+          "label": "画面比例",
+          "type": "pills",
+          "def": "16:9",
+          "options": [
+            "16:9",
+            "9:16",
+            "1:1"
+          ]
+        },
+        {
+          "k": "seed",
+          "label": "随机种子",
+          "type": "number",
+          "hint": "0 或不传 = 随机",
+          "adv": true
+        },
+        {
+          "k": "payload",
+          "label": "透传参数",
+          "type": "text",
+          "placeholder": "原样返回，便于对账",
+          "adv": true
+        },
+        {
+          "k": "callback_url",
+          "label": "回调地址",
+          "type": "text",
+          "full": true,
+          "placeholder": "https://your-domain.com/callback",
+          "adv": true
+        }
+      ],
+      "sample": {
+        "model": "viduq1",
+        "prompt": "同一位角色站在赛博朋克街头，雨夜霓虹。"
+      }
+    },
+    {
+      "id": "task-detail",
+      "group": "任务与账户",
+      "name": "查询任务",
+      "method": "GET",
+      "path": "/ent/v2/tasks/{id}/creations",
+      "desc": "轮询任务状态并获取生成结果；生成物 URL 有效期以文档为准（主站标注 1 小时）。",
+      "pathParams": [
+        {
+          "k": "id",
+          "label": "任务 ID",
+          "req": true,
+          "placeholder": "创建任务返回的 task_id"
+        }
+      ],
+      "fields": [],
+      "sample": null
+    },
+    {
+      "id": "task-cancel",
+      "group": "任务与账户",
+      "name": "取消任务",
+      "method": "POST",
+      "path": "/ent/v2/tasks/{id}/cancel",
+      "desc": "取消排队中或处理中的任务（错峰任务也可取消）。",
+      "pathParams": [
+        {
+          "k": "id",
+          "label": "任务 ID",
+          "req": true
+        }
+      ],
+      "fields": [],
+      "sample": null
+    },
+    {
+      "id": "credits",
+      "group": "任务与账户",
+      "name": "查询积分",
+      "method": "GET",
+      "path": "/ent/v2/credits",
+      "desc": "查看剩余积分、并发上限与资源包详情。只有余额，没有消费流水；单笔消耗看「查询任务」的 credits 字段。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "show_detail",
+          "label": "展示资源包详情",
+          "type": "bool",
+          "req": true,
+          "def": true,
+          "in": "query"
+        }
+      ],
+      "sample": null
+    },
+    {
+      "id": "avatar-asset-create",
+      "group": "数字人资产",
+      "name": "创建人设",
+      "method": "POST",
+      "path": "/live/v1/avatars",
+      "desc": "上传形象图生成可复用的数字人资产，实时/组件版可直接引用它的 id，省去每次传图。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "image_uri",
+          "label": "形象图",
+          "type": "images",
+          "req": true,
+          "hint": "单人全身或半身图；PNG/JPG/WEBP，≤50MB，base64 decode 后需 <20MB",
+          "max": 1,
+          "single": true,
+          "full": true
+        },
+        {
+          "k": "name",
+          "label": "展示名",
+          "type": "text",
+          "hint": "仅用于自己区分",
+          "placeholder": "可留空"
+        }
+      ],
+      "sample": {
+        "name": "我的形象"
+      }
+    },
+    {
+      "id": "avatar-asset-list",
+      "group": "数字人资产",
+      "name": "人设列表",
+      "method": "GET",
+      "path": "/live/v1/avatars",
+      "desc": "分页列出已创建的形象资产。资产 90 天后自动删除。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "pager.page",
+          "label": "页码",
+          "type": "number",
+          "in": "query",
+          "placeholder": "从 0 开始，默认 0"
+        },
+        {
+          "k": "pager.pagesz",
+          "label": "每页数量",
+          "type": "number",
+          "in": "query",
+          "max": 100,
+          "placeholder": "默认 10，最大 100"
+        }
+      ],
+      "sample": null
+    },
+    {
+      "id": "avatar-asset-get",
+      "group": "数字人资产",
+      "name": "查询人设",
+      "method": "GET",
+      "path": "/live/v1/avatars/{id}",
+      "desc": "查询单个形象资产及生成状态（created / processing / success / failed）。",
+      "pathParams": [
+        {
+          "k": "id",
+          "label": "形象资产 ID",
+          "req": true
+        }
+      ],
+      "fields": [],
+      "sample": null
+    },
+    {
+      "id": "avatar-asset-del",
+      "group": "数字人资产",
+      "name": "删除人设",
+      "method": "DELETE",
+      "path": "/live/v1/avatars/{id}",
+      "desc": "删除不再需要的形象资产。",
+      "pathParams": [
+        {
+          "k": "id",
+          "label": "形象资产 ID",
+          "req": true
+        }
+      ],
+      "fields": [],
+      "sample": null
+    },
+    {
+      "id": "s3-live-create",
+      "group": "S3 实时",
+      "name": "创建实时会话",
+      "method": "POST",
+      "path": "/live/s_avatar/realtime",
+      "desc": "S3 标准版实时数字人：服务端建会话，拿到 live.id / client_secret / rtc 后，浏览器再建 WS 与 RTC。创建成功只代表房间建好，WS 初始化与 RTC 入会要分开验证。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "model",
+          "label": "模型",
+          "type": "pills",
+          "req": true,
+          "def": "vidu-s3",
+          "options": [
+            "vidu-s3"
+          ]
+        },
+        {
+          "k": "call_mode",
+          "label": "交互方式",
+          "type": "pills",
+          "def": "video",
+          "options": [
+            {
+              "value": "video",
+              "label": "音视频"
+            },
+            {
+              "value": "audio",
+              "label": "纯语音"
+            }
+          ]
+        },
+        {
+          "k": "resolution",
+          "label": "分辨率",
+          "type": "pills",
+          "def": "720p",
+          "options": [
+            "720p",
+            "1080p",
+            "2k"
+          ]
+        },
+        {
+          "k": "avatar.id",
+          "label": "形象资产 ID",
+          "type": "text",
+          "hint": "与「形象图片」二选一，别同时填",
+          "placeholder": "已有形象填 id，如 68a1f…"
+        },
+        {
+          "k": "avatar.image_uri",
+          "label": "形象图片",
+          "type": "images",
+          "hint": "公网 URL 或 base64，单人图；≤50MB，base64 需带 data:image/… 前缀",
+          "max": 1,
+          "single": true,
+          "full": true
+        },
+        {
+          "k": "avatar.persona",
+          "label": "人设",
+          "type": "textarea",
+          "req": true,
+          "hint": "必填，5 万字以内；外貌/背景/动作只是描述，不会触发真实动作或检索",
+          "full": true,
+          "counter": 50000,
+          "placeholder": "你是一名友好的客服，请自然、简洁地回答用户问题"
+        },
+        {
+          "k": "avatar.voice",
+          "label": "音色",
+          "type": "text",
+          "def": "Tina",
+          "hint": "默认 Tina；必须与 voice_model.provider 对应，不一致返回 400"
+        },
+        {
+          "k": "voice_model.provider",
+          "label": "实时语音模型",
+          "type": "pills",
+          "def": "qwen_omni",
+          "hint": "创建后不可更换；doubao 不支持用户视频画面输入，国内站还忽略 vad / llm",
+          "options": [
+            {
+              "value": "qwen_omni",
+              "label": "qwen_omni"
+            },
+            {
+              "value": "doubao",
+              "label": "doubao"
+            }
+          ],
+          "adv": true
+        },
+        {
+          "k": "avatar.greeting_disabled",
+          "label": "禁用开场白",
+          "type": "bool",
+          "hint": "默认 false，即自动开场",
+          "adv": true
+        },
+        {
+          "k": "avatar.greeting_instruction",
+          "label": "开场白提示词",
+          "type": "text",
+          "placeholder": "≤200 字符",
+          "adv": true
+        },
+        {
+          "k": "avatar.farewell_enabled",
+          "label": "结束语视频",
+          "type": "bool",
+          "hint": "结束时多播几秒礼貌离开画面",
+          "adv": true
+        },
+        {
+          "k": "avatar.persona_enhance",
+          "label": "人设增强",
+          "type": "bool",
+          "hint": "true 会先扩写优化人设",
+          "adv": true
+        },
+        {
+          "k": "enable_recording",
+          "label": "录播回显",
+          "type": "bool",
+          "hint": "结束约 2 分钟后可用「录播查询」拿 MP4，地址 24 小时有效",
+          "adv": true
+        },
+        {
+          "k": "idle_timeout_seconds",
+          "label": "无输入断开（秒）",
+          "type": "number",
+          "max": 7200,
+          "placeholder": "默认 7200",
+          "adv": true
+        },
+        {
+          "k": "audio.enable_transcription",
+          "label": "语音转写",
+          "type": "bool",
+          "hint": "开启后 WS 会多下发 type=9 / 10 文本事件",
+          "adv": true
+        },
+        {
+          "k": "vad.type",
+          "label": "VAD 类型",
+          "type": "pills",
+          "hint": "server 过滤附和与背景音；semantic 用户开口即打断",
+          "options": [
+            {
+              "value": "server",
+              "label": "server"
+            },
+            {
+              "value": "semantic",
+              "label": "semantic"
+            }
+          ],
+          "adv": true
+        },
+        {
+          "k": "vad.threshold",
+          "label": "VAD 阈值",
+          "type": "number",
+          "max": 1,
+          "placeholder": "默认 0.5，越低屏蔽越少",
+          "adv": true
+        },
+        {
+          "k": "vad.silence_duration_ms",
+          "label": "静音判定（ms）",
+          "type": "number",
+          "placeholder": "默认 400，200~6000",
+          "adv": true
+        },
+        {
+          "k": "vad.idle_timeout_ms",
+          "label": "主动搭话（ms）",
+          "type": "number",
+          "placeholder": "默认 0 = 不主动",
+          "adv": true
+        },
+        {
+          "k": "llm.temperature",
+          "label": "temperature",
+          "type": "number",
+          "placeholder": "默认 0.7",
+          "adv": true
+        },
+        {
+          "k": "llm.max_tokens",
+          "label": "max_tokens",
+          "type": "number",
+          "placeholder": "默认 50",
+          "adv": true
+        },
+        {
+          "k": "rtc.provider",
+          "label": "RTC 供应商",
+          "type": "pills",
+          "hint": "不传按 artc；响应 rtc.provider 才是客户端该选的 SDK",
+          "options": [
+            {
+              "value": "artc",
+              "label": "artc"
+            },
+            {
+              "value": "trtc",
+              "label": "trtc"
+            },
+            {
+              "value": "agora",
+              "label": "agora"
+            },
+            {
+              "value": "volcengine",
+              "label": "火山"
+            }
+          ],
+          "adv": true
+        },
+        {
+          "k": "action.enabled",
+          "label": "运行时动作匹配",
+          "type": "bool",
+          "hint": "按用户发言自动选动作，默认 false",
+          "adv": true
+        },
+        {
+          "k": "action.library_id",
+          "label": "动作库 ID",
+          "type": "text",
+          "placeholder": "默认 \"0\" 即平台默认库",
+          "adv": true
+        },
+        {
+          "k": "idle_motion.source",
+          "label": "静默小动作来源",
+          "type": "pills",
+          "options": [
+            {
+              "value": "default",
+              "label": "默认库"
+            },
+            {
+              "value": "custom",
+              "label": "只用自定义"
+            },
+            {
+              "value": "mixed",
+              "label": "合并"
+            }
+          ],
+          "adv": true
+        },
+        {
+          "k": "knowledge_retrieval.enabled",
+          "label": "开启知识检索",
+          "type": "bool",
+          "adv": true
+        },
+        {
+          "k": "knowledge_retrieval.provider",
+          "label": "知识来源",
+          "type": "pills",
+          "hint": "选平台知识库时填「知识库 ID」即可，库在「知识库」分组维护",
+          "options": [
+            {
+              "value": "vidu",
+              "label": "平台知识库"
+            },
+            {
+              "value": "self",
+              "label": "自有 HTTP"
+            }
+          ],
+          "adv": true
+        },
+        {
+          "k": "knowledge_retrieval.knowledge_base_id",
+          "label": "知识库 ID",
+          "type": "text",
+          "placeholder": "provider=vidu 时必填",
+          "adv": true
+        },
+        {
+          "k": "memory_retrieval.enabled",
+          "label": "开启记忆检索",
+          "type": "bool",
+          "adv": true
+        },
+        {
+          "k": "memory_retrieval.provider",
+          "label": "记忆来源",
+          "type": "pills",
+          "options": [
+            {
+              "value": "vidu",
+              "label": "平台记忆"
+            },
+            {
+              "value": "self",
+              "label": "自有 HTTP"
+            }
+          ],
+          "adv": true
+        },
+        {
+          "k": "memory_retrieval.user_id",
+          "label": "终端用户 ID",
+          "type": "text",
+          "placeholder": "1~64 字符，记忆按它隔离",
+          "adv": true
+        },
+        {
+          "k": "memory_retrieval.enable_write",
+          "label": "自动回写记忆",
+          "type": "bool",
+          "hint": "仅 provider=vidu 生效，用 live_id 当 run_id",
+          "adv": true
+        },
+        {
+          "k": "__auth",
+          "label": "Authorization 写法",
+          "type": "pills",
+          "def": "",
+          "hint": "官方 Editing 文档写的是 Authorization: vda_xxx（不加 Token）；默认按 Token 发送，若返回 401/403 切到「裸 Key」再试",
+          "options": [
+            {
+              "value": "",
+              "label": "默认（Token）"
+            },
+            {
+              "value": "raw",
+              "label": "裸 Key"
+            },
+            {
+              "value": "bearer",
+              "label": "Bearer"
+            }
+          ],
+          "adv": true,
+          "uiOnly": true
+        }
+      ],
+      "sample": {
+        "model": "vidu-s3",
+        "call_mode": "video"
+      }
+    },
+    {
+      "id": "s3-live-get",
+      "group": "S3 实时",
+      "name": "查询会话与账单",
+      "method": "GET",
+      "path": "/live/v1/lives/{live_id}",
+      "desc": "按 live_id 查状态与账单：billed_seconds 计费秒数、credits_cost 本次消耗积分。只有 status=ended 才算真正结束。",
+      "pathParams": [
+        {
+          "k": "live_id",
+          "label": "会话 live_id",
+          "req": true,
+          "placeholder": "创建响应里的 live.id"
+        }
+      ],
+      "fields": [
+        {
+          "k": "__auth",
+          "label": "Authorization 写法",
+          "type": "pills",
+          "def": "",
+          "hint": "官方 Editing 文档写的是 Authorization: vda_xxx（不加 Token）；默认按 Token 发送，若返回 401/403 切到「裸 Key」再试",
+          "options": [
+            {
+              "value": "",
+              "label": "默认（Token）"
+            },
+            {
+              "value": "raw",
+              "label": "裸 Key"
+            },
+            {
+              "value": "bearer",
+              "label": "Bearer"
+            }
+          ],
+          "adv": true,
+          "uiOnly": true
+        }
+      ],
+      "sample": null
+    },
+    {
+      "id": "s3-live-list",
+      "group": "S3 实时",
+      "name": "会话历史",
+      "method": "GET",
+      "path": "/live/v1/lives",
+      "desc": "按账号分页拉历史会话，每条带 billed_seconds 与 credits_cost —— 这是实时会话唯一能查账单的地方（没有按时间段的消费流水）。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "pager.page",
+          "label": "页码",
+          "type": "number",
+          "in": "query",
+          "placeholder": "从 0 开始"
+        },
+        {
+          "k": "pager.pagesz",
+          "label": "每页数量",
+          "type": "number",
+          "in": "query",
+          "max": 100,
+          "placeholder": "默认 10，最大 100"
+        },
+        {
+          "k": "__auth",
+          "label": "Authorization 写法",
+          "type": "pills",
+          "def": "",
+          "hint": "官方 Editing 文档写的是 Authorization: vda_xxx（不加 Token）；默认按 Token 发送，若返回 401/403 切到「裸 Key」再试",
+          "options": [
+            {
+              "value": "",
+              "label": "默认（Token）"
+            },
+            {
+              "value": "raw",
+              "label": "裸 Key"
+            },
+            {
+              "value": "bearer",
+              "label": "Bearer"
+            }
+          ],
+          "adv": true,
+          "uiOnly": true
+        }
+      ],
+      "sample": null
+    },
+    {
+      "id": "s3-live-recording",
+      "group": "S3 实时",
+      "name": "录播查询",
+      "method": "GET",
+      "path": "/live/v1/lives/{live_id}/recording",
+      "desc": "取整场录播的 MP4 下载地址。需创建时 enable_recording=true；会话结束后约 2 分钟内生成，地址 24 小时有效。",
+      "pathParams": [
+        {
+          "k": "live_id",
+          "label": "会话 live_id",
+          "req": true
+        }
+      ],
+      "fields": [
+        {
+          "k": "__auth",
+          "label": "Authorization 写法",
+          "type": "pills",
+          "def": "",
+          "hint": "官方 Editing 文档写的是 Authorization: vda_xxx（不加 Token）；默认按 Token 发送，若返回 401/403 切到「裸 Key」再试",
+          "options": [
+            {
+              "value": "",
+              "label": "默认（Token）"
+            },
+            {
+              "value": "raw",
+              "label": "裸 Key"
+            },
+            {
+              "value": "bearer",
+              "label": "Bearer"
+            }
+          ],
+          "adv": true,
+          "uiOnly": true
+        }
+      ],
+      "sample": null
+    },
+    {
+      "id": "s3-stream-create",
+      "group": "S3 编辑",
+      "name": "创建编辑会话",
+      "method": "POST",
+      "path": "/live/v1/streams",
+      "desc": "S3 实时编辑：上传一路视频，按文字要求实时改画面（换背景/换装/加特效）。model 必须显式写 vidu-s3，漏填会退回 S2。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "model",
+          "label": "模型",
+          "type": "pills",
+          "req": true,
+          "def": "vidu-s3",
+          "hint": "不填或空字符串会按 S2 处理，S3 参数会直接报错",
+          "options": [
+            "vidu-s3"
+          ]
+        },
+        {
+          "k": "prompt",
+          "label": "编辑要求",
+          "type": "textarea",
+          "req": true,
+          "hint": "最大 8192 字节；参考图用 <Image1> / <Image2> 引用",
+          "full": true,
+          "counter": 2000,
+          "placeholder": "将画面背景变为雪山，保留人物动作"
+        },
+        {
+          "k": "images",
+          "label": "参考图",
+          "type": "images",
+          "hint": "0~2 张，顺序对应 <Image1> / <Image2>",
+          "max": 2,
+          "full": true
+        },
+        {
+          "k": "enhance",
+          "label": "提示词增强",
+          "type": "bool",
+          "def": true,
+          "hint": "默认 true；已用增强接口拿过 prompt 时传 false，避免重复增强"
+        },
+        {
+          "k": "resolution",
+          "label": "分辨率",
+          "type": "pills",
+          "def": "720p",
+          "hint": "S3 只支持 720p / 1080p，传 540p 返回 400",
+          "options": [
+            "720p",
+            "1080p"
+          ]
+        },
+        {
+          "k": "moderation",
+          "label": "内容审核",
+          "type": "pills",
+          "def": "strict",
+          "hint": "disabled 仅对免审账号生效，否则按 strict；审核不过会直接结束整场",
+          "options": [
+            {
+              "value": "strict",
+              "label": "严格"
+            },
+            {
+              "value": "lenient",
+              "label": "宽松"
+            },
+            {
+              "value": "disabled",
+              "label": "关闭"
+            }
+          ],
+          "adv": true
+        },
+        {
+          "k": "managed_rtc.provider",
+          "label": "平台房间供应商",
+          "type": "pills",
+          "hint": "由平台开房间，直接读响应的 rtc；不能与自有房间同时填",
+          "options": [
+            {
+              "value": "artc",
+              "label": "artc"
+            },
+            {
+              "value": "trtc",
+              "label": "trtc"
+            },
+            {
+              "value": "agora",
+              "label": "agora"
+            },
+            {
+              "value": "volcengine",
+              "label": "火山"
+            }
+          ],
+          "adv": true
+        },
+        {
+          "k": "rtmp_urls",
+          "label": "RTMP 转推地址（JSON 数组）",
+          "type": "json",
+          "hint": "最多 5 个 rtmp:// 地址；仅平台 artc 房间支持，不能与自有 RTC 同用",
+          "full": true,
+          "placeholder": "[\"rtmp://live.example.com/app/key\"]",
+          "adv": true
+        },
+        {
+          "k": "__auth",
+          "label": "Authorization 写法",
+          "type": "pills",
+          "def": "",
+          "hint": "官方 Editing 文档写的是 Authorization: vda_xxx（不加 Token）；默认按 Token 发送，若返回 401/403 切到「裸 Key」再试",
+          "options": [
+            {
+              "value": "",
+              "label": "默认（Token）"
+            },
+            {
+              "value": "raw",
+              "label": "裸 Key"
+            },
+            {
+              "value": "bearer",
+              "label": "Bearer"
+            }
+          ],
+          "adv": true,
+          "uiOnly": true
+        }
+      ],
+      "sample": {
+        "model": "vidu-s3",
+        "enhance": true
+      }
+    },
+    {
+      "id": "s3-stream-recaption",
+      "group": "S3 编辑",
+      "name": "提示词增强",
+      "method": "POST",
+      "path": "/live/v1/streams/recaption",
+      "desc": "把口语化的编辑要求改写成更适合模型的完整提示词。免费、不查余额；同一账号同时只能有一个请求，并发会返回 429。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "live_type",
+          "label": "会话类型",
+          "type": "pills",
+          "req": true,
+          "def": "editing",
+          "hint": "固定 editing，省略或传 avatar 都返回 400",
+          "options": [
+            "editing"
+          ]
+        },
+        {
+          "k": "model",
+          "label": "模型",
+          "type": "pills",
+          "req": true,
+          "def": "vidu-s3",
+          "options": [
+            "vidu-s3"
+          ]
+        },
+        {
+          "k": "scene",
+          "label": "场景",
+          "type": "text",
+          "def": "editing",
+          "hint": "当前仅接受 editing",
+          "adv": true
+        },
+        {
+          "k": "prompt",
+          "label": "原始要求",
+          "type": "textarea",
+          "req": true,
+          "hint": "最多 8192 字节；返回的 prompt 直接填到创建/修改请求里",
+          "full": true,
+          "counter": 2000,
+          "placeholder": "将背景换成雪山，保留人物动作"
+        },
+        {
+          "k": "images",
+          "label": "参考图",
+          "type": "images",
+          "hint": "最多 2 张，增强时用的图要和后续请求一致",
+          "max": 2,
+          "full": true
+        },
+        {
+          "k": "moderation",
+          "label": "内容审核",
+          "type": "pills",
+          "def": "strict",
+          "options": [
+            {
+              "value": "strict",
+              "label": "严格"
+            },
+            {
+              "value": "lenient",
+              "label": "宽松"
+            },
+            {
+              "value": "disabled",
+              "label": "关闭"
+            }
+          ],
+          "adv": true
+        },
+        {
+          "k": "__auth",
+          "label": "Authorization 写法",
+          "type": "pills",
+          "def": "",
+          "hint": "官方 Editing 文档写的是 Authorization: vda_xxx（不加 Token）；默认按 Token 发送，若返回 401/403 切到「裸 Key」再试",
+          "options": [
+            {
+              "value": "",
+              "label": "默认（Token）"
+            },
+            {
+              "value": "raw",
+              "label": "裸 Key"
+            },
+            {
+              "value": "bearer",
+              "label": "Bearer"
+            }
+          ],
+          "adv": true,
+          "uiOnly": true
+        }
+      ],
+      "sample": null
+    },
+    {
+      "id": "voice-clone",
+      "group": "S3 资产",
+      "name": "克隆音色",
+      "method": "POST",
+      "path": "/live/v1/voices/clone",
+      "desc": "用 10~20 秒参考音频克隆音色，返回的 voice 名直接填进创建会话的 avatar.voice。每次 899 积分，每个客户前 10 次免费。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "audio_url",
+          "label": "参考音频",
+          "type": "audio",
+          "req": true,
+          "hint": "公网 URL 或 data URI；WAV(16bit)/MP3/M4A，建议 10~20 秒、最长 60 秒",
+          "full": true
+        },
+        {
+          "k": "voice",
+          "label": "音色名",
+          "type": "text",
+          "req": true,
+          "hint": "1~16 位，只能数字/字母/下划线，不要和已有重名",
+          "placeholder": "my_voice"
+        },
+        {
+          "k": "provider",
+          "label": "供应商",
+          "type": "pills",
+          "def": "doubao",
+          "hint": "音色与供应商绑定，会话里必须用同一 provider；海外 doubao 不支持复刻",
+          "options": [
+            {
+              "value": "doubao",
+              "label": "doubao"
+            },
+            {
+              "value": "qwen_omni",
+              "label": "qwen_omni"
+            }
+          ]
+        },
+        {
+          "k": "language",
+          "label": "音频语言",
+          "type": "select",
+          "def": "zh",
+          "options": [
+            {
+              "value": "zh",
+              "label": "中文 zh"
+            },
+            {
+              "value": "en",
+              "label": "英语 en"
+            },
+            {
+              "value": "ja",
+              "label": "日语 ja"
+            },
+            {
+              "value": "ko",
+              "label": "韩语 ko"
+            },
+            {
+              "value": "es",
+              "label": "西语 es"
+            },
+            {
+              "value": "pt",
+              "label": "葡语 pt"
+            },
+            {
+              "value": "fr",
+              "label": "法语 fr"
+            },
+            {
+              "value": "de",
+              "label": "德语 de"
+            },
+            {
+              "value": "ru",
+              "label": "俄语 ru"
+            },
+            {
+              "value": "it",
+              "label": "意语 it"
+            },
+            {
+              "value": "th",
+              "label": "泰语 th"
+            },
+            {
+              "value": "vi",
+              "label": "越南语 vi"
+            },
+            {
+              "value": "id",
+              "label": "印尼语 id"
+            },
+            {
+              "value": "ar",
+              "label": "阿拉伯语 ar"
+            },
+            {
+              "value": "tr",
+              "label": "土耳其语 tr"
+            },
+            {
+              "value": "hi",
+              "label": "印地语 hi"
+            },
+            {
+              "value": "nl",
+              "label": "荷兰语 nl"
+            },
+            {
+              "value": "pl",
+              "label": "波兰语 pl"
+            },
+            {
+              "value": "sv",
+              "label": "瑞典语 sv"
+            },
+            {
+              "value": "ms",
+              "label": "马来语 ms"
+            },
+            {
+              "value": "Dongbei",
+              "label": "东北话"
+            },
+            {
+              "value": "Sichuan",
+              "label": "四川话"
+            },
+            {
+              "value": "Shannxi",
+              "label": "陕西话"
+            },
+            {
+              "value": "Henan",
+              "label": "河南话"
+            },
+            {
+              "value": "Tianjin",
+              "label": "天津话"
+            },
+            {
+              "value": "Changsha",
+              "label": "长沙话"
+            },
+            {
+              "value": "Hangzhou",
+              "label": "杭州话"
+            }
+          ],
+          "adv": true
+        },
+        {
+          "k": "text",
+          "label": "参考文本",
+          "type": "textarea",
+          "hint": "参考音频里说的内容，便于服务端校验一致性",
+          "full": true,
+          "adv": true
+        }
+      ],
+      "sample": {
+        "voice": "my_voice",
+        "provider": "doubao",
+        "language": "zh"
+      }
+    },
+    {
+      "id": "voice-list",
+      "group": "S3 资产",
+      "name": "音色列表",
+      "method": "GET",
+      "path": "/live/v1/voices",
+      "desc": "列出本账号克隆出来的音色。空数组只表示返回为空，不一定是克隆失败。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "__auth",
+          "label": "Authorization 写法",
+          "type": "pills",
+          "def": "",
+          "hint": "官方 Editing 文档写的是 Authorization: vda_xxx（不加 Token）；默认按 Token 发送，若返回 401/403 切到「裸 Key」再试",
+          "options": [
+            {
+              "value": "",
+              "label": "默认（Token）"
+            },
+            {
+              "value": "raw",
+              "label": "裸 Key"
+            },
+            {
+              "value": "bearer",
+              "label": "Bearer"
+            }
+          ],
+          "adv": true,
+          "uiOnly": true
+        }
+      ],
+      "sample": null
+    },
+    {
+      "id": "voice-del",
+      "group": "S3 资产",
+      "name": "删除音色",
+      "method": "DELETE",
+      "path": "/live/v1/voices/{voice}",
+      "desc": "删除克隆音色，删除后该音色不能再用于创建会话。",
+      "pathParams": [
+        {
+          "k": "voice",
+          "label": "音色名",
+          "req": true,
+          "placeholder": "克隆时用的 voice"
+        }
+      ],
+      "fields": [
+        {
+          "k": "__auth",
+          "label": "Authorization 写法",
+          "type": "pills",
+          "def": "",
+          "hint": "官方 Editing 文档写的是 Authorization: vda_xxx（不加 Token）；默认按 Token 发送，若返回 401/403 切到「裸 Key」再试",
+          "options": [
+            {
+              "value": "",
+              "label": "默认（Token）"
+            },
+            {
+              "value": "raw",
+              "label": "裸 Key"
+            },
+            {
+              "value": "bearer",
+              "label": "Bearer"
+            }
+          ],
+          "adv": true,
+          "uiOnly": true
+        }
+      ],
+      "sample": null
+    },
+    {
+      "id": "memory-create",
+      "group": "S3 资产",
+      "name": "提取记忆",
+      "method": "POST",
+      "path": "/live/v1/memories",
+      "desc": "把一段对话交给平台提取长期记忆。results 为空数组表示这次没提出新记忆，不是失败。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "user_id",
+          "label": "终端用户 ID",
+          "type": "text",
+          "req": true,
+          "hint": "1~64 字符，记忆按它隔离",
+          "placeholder": "customer-user-001"
+        },
+        {
+          "k": "messages",
+          "label": "对话消息（JSON 数组）",
+          "type": "json",
+          "req": true,
+          "hint": "至少一条，元素含 role 与 content",
+          "full": true,
+          "placeholder": "[{\"role\":\"user\",\"content\":\"我叫阿澈，常用 Go\"},{\"role\":\"assistant\",\"content\":\"好的\"}]"
+        },
+        {
+          "k": "agent_id",
+          "label": "记忆分区",
+          "type": "text",
+          "placeholder": "≤64 字符，可选",
+          "adv": true
+        },
+        {
+          "k": "run_id",
+          "label": "运行标识",
+          "type": "text",
+          "placeholder": "会话回写时用 live_id",
+          "adv": true
+        },
+        {
+          "k": "metadata",
+          "label": "自定义元数据",
+          "type": "json",
+          "full": true,
+          "placeholder": "{\"source\":\"faq\"}",
+          "adv": true
+        }
+      ],
+      "sample": null
+    },
+    {
+      "id": "memory-search",
+      "group": "S3 资产",
+      "name": "搜索记忆",
+      "method": "POST",
+      "path": "/live/v1/memories/search",
+      "desc": "按自然语言问题检索某个用户的长期记忆，返回带 score 的命中结果。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "query",
+          "label": "检索问题",
+          "type": "text",
+          "req": true,
+          "full": true,
+          "placeholder": "用户叫什么，常用什么语言"
+        },
+        {
+          "k": "user_id",
+          "label": "终端用户 ID",
+          "type": "text",
+          "req": true,
+          "placeholder": "customer-user-001"
+        },
+        {
+          "k": "limit",
+          "label": "返回条数",
+          "type": "number",
+          "placeholder": "默认 5",
+          "adv": true
+        },
+        {
+          "k": "agent_id",
+          "label": "记忆分区",
+          "type": "text",
+          "adv": true
+        },
+        {
+          "k": "run_id",
+          "label": "运行标识",
+          "type": "text",
+          "adv": true
+        },
+        {
+          "k": "filters",
+          "label": "过滤条件",
+          "type": "json",
+          "full": true,
+          "adv": true
+        }
+      ],
+      "sample": null
+    },
+    {
+      "id": "memory-list",
+      "group": "S3 资产",
+      "name": "记忆列表",
+      "method": "POST",
+      "path": "/live/v1/memories/list",
+      "desc": "分页读取某个用户的记忆。注意这里的页码从 1 开始，和其它列表接口的 pager.page=0 不一样。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "user_id",
+          "label": "终端用户 ID",
+          "type": "text",
+          "req": true,
+          "placeholder": "customer-user-001"
+        },
+        {
+          "k": "page",
+          "label": "页码",
+          "type": "number",
+          "placeholder": "从 1 开始",
+          "adv": true
+        },
+        {
+          "k": "page_size",
+          "label": "每页条数",
+          "type": "number",
+          "placeholder": "默认 20",
+          "adv": true
+        },
+        {
+          "k": "agent_id",
+          "label": "记忆分区",
+          "type": "text",
+          "adv": true
+        },
+        {
+          "k": "run_id",
+          "label": "运行标识",
+          "type": "text",
+          "adv": true
+        }
+      ],
+      "sample": null
+    },
+    {
+      "id": "memory-del",
+      "group": "S3 资产",
+      "name": "清空记忆",
+      "method": "DELETE",
+      "path": "/live/v1/memories",
+      "desc": "按 user_id 清空该用户的记忆，不是按单条 id 删除。成功返回空对象 {}。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "user_id",
+          "label": "终端用户 ID",
+          "type": "text",
+          "req": true,
+          "in": "query",
+          "placeholder": "customer-user-001"
+        },
+        {
+          "k": "agent_id",
+          "label": "记忆分区",
+          "type": "text",
+          "hint": "可选，进一步缩小删除范围",
+          "in": "query",
+          "adv": true
+        },
+        {
+          "k": "run_id",
+          "label": "运行标识",
+          "type": "text",
+          "in": "query",
+          "adv": true
+        }
+      ],
+      "sample": null
+    },
+    {
+      "id": "kb-create",
+      "group": "知识库",
+      "name": "新建知识库",
+      "method": "POST",
+      "path": "/live/v1/knowledge-bases",
+      "desc": "建一个平台知识库容器，供创建会话时 knowledge_retrieval.provider=vidu 引用。每账号最多 100 个库。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "name",
+          "label": "库名称",
+          "type": "text",
+          "hint": "可留空；≤256 字符",
+          "full": true,
+          "placeholder": "产品 FAQ"
+        }
+      ],
+      "sample": {
+        "name": "产品 FAQ"
+      }
+    },
+    {
+      "id": "kb-list",
+      "group": "知识库",
+      "name": "知识库列表",
+      "method": "GET",
+      "path": "/live/v1/knowledge-bases",
+      "desc": "分页列出账号下的知识库，返回 total / items / next_page_token。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "pager.page",
+          "label": "页码",
+          "type": "number",
+          "in": "query",
+          "placeholder": "从 0 开始"
+        },
+        {
+          "k": "pager.pagesz",
+          "label": "每页数量",
+          "type": "number",
+          "in": "query",
+          "max": 100,
+          "placeholder": "默认 10"
+        }
+      ],
+      "sample": null
+    },
+    {
+      "id": "kb-get",
+      "group": "知识库",
+      "name": "知识库详情",
+      "method": "GET",
+      "path": "/live/v1/knowledge-bases/{kb_id}",
+      "desc": "查单个知识库的 status 与 error_msg。",
+      "pathParams": [
+        {
+          "k": "kb_id",
+          "label": "知识库 ID",
+          "req": true
+        }
+      ],
+      "fields": [],
+      "sample": null
+    },
+    {
+      "id": "kb-del",
+      "group": "知识库",
+      "name": "删除知识库",
+      "method": "DELETE",
+      "path": "/live/v1/knowledge-bases/{kb_id}",
+      "desc": "删除知识库，库内文档一并删除；引用它的会话创建会返回 404。",
+      "pathParams": [
+        {
+          "k": "kb_id",
+          "label": "知识库 ID",
+          "req": true
+        }
+      ],
+      "fields": [],
+      "sample": null
+    },
+    {
+      "id": "kb-doc-add",
+      "group": "知识库",
+      "name": "添加文档",
+      "method": "POST",
+      "path": "/live/v1/knowledge-bases/{kb_id}/documents",
+      "desc": "把文件同步灌进知识库，成功后立即可检索。单文件 ≤150MB，支持 PDF/DOCX/DOC/TXT/MD/PPT/XLSX/HTML/图片等。",
+      "pathParams": [
+        {
+          "k": "kb_id",
+          "label": "知识库 ID",
+          "req": true
+        }
+      ],
+      "fields": [
+        {
+          "k": "file_uri",
+          "label": "文件地址",
+          "type": "text",
+          "req": true,
+          "hint": "平台可访问的地址，不是本机路径",
+          "full": true,
+          "placeholder": "https://example.com/product-faq.txt"
+        },
+        {
+          "k": "name",
+          "label": "文档名",
+          "type": "text",
+          "hint": "可留空，默认从地址推导；≤256 字符"
+        }
+      ],
+      "sample": null
+    },
+    {
+      "id": "kb-doc-list",
+      "group": "知识库",
+      "name": "文档列表",
+      "method": "GET",
+      "path": "/live/v1/knowledge-bases/{kb_id}/documents",
+      "desc": "分页列出知识库内的文档。详情返回的 file_uri 是带签名的临时地址，别长期保存。",
+      "pathParams": [
+        {
+          "k": "kb_id",
+          "label": "知识库 ID",
+          "req": true
+        }
+      ],
+      "fields": [
+        {
+          "k": "pager.page",
+          "label": "页码",
+          "type": "number",
+          "in": "query",
+          "placeholder": "从 0 开始"
+        },
+        {
+          "k": "pager.pagesz",
+          "label": "每页数量",
+          "type": "number",
+          "in": "query",
+          "max": 100,
+          "placeholder": "默认 10"
+        }
+      ],
+      "sample": null
+    },
+    {
+      "id": "kb-doc-del",
+      "group": "知识库",
+      "name": "删除文档",
+      "method": "DELETE",
+      "path": "/live/v1/knowledge-bases/{kb_id}/documents/{doc_id}",
+      "desc": "从知识库移除一篇文档。",
+      "pathParams": [
+        {
+          "k": "kb_id",
+          "label": "知识库 ID",
+          "req": true
+        },
+        {
+          "k": "doc_id",
+          "label": "文档 ID",
+          "req": true
+        }
+      ],
+      "fields": [],
+      "sample": null
+    }
+  ],
+  "uploadedAt": 1796213412019
+}

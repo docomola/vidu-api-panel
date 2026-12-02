@@ -1,0 +1,11 @@
+# 本地运行时数据（可能含生成结果与临时下载）
+data/assets/
+data/assets.json
+agent/configs.json
+
+# 开发与临时文件
+_tmp/
+_docshots/
+__pycache__/
+*.pyc
+.DS_Store
