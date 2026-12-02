@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T15:51:15.831Z",
+  "generatedAt": "2026-12-02T16:22:28.284Z",
   "tool": "vidu-console",
   "groups": [
     "实时会话",
@@ -48,7 +48,7 @@
     {
       "id": "human",
       "name": "数字人",
-      "count": 7,
+      "count": 9,
       "endpoints": [
         "s-avatar",
         "s-editing",
@@ -56,20 +56,21 @@
         "avatar-asset-create",
         "avatar-asset-list",
         "avatar-asset-get",
-        "avatar-asset-del"
+        "avatar-asset-del",
+        "s3-live-create",
+        "s3-component-create"
       ],
       "groups": []
     },
     {
       "id": "realtime",
       "name": "实时互动",
-      "count": 13,
+      "count": 12,
       "endpoints": [],
       "groups": [
         {
           "name": "实时会话",
           "endpoints": [
-            "s3-live-create",
             "s3-live-get",
             "s3-live-list",
             "s3-live-recording"
@@ -2101,7 +2102,7 @@
     {
       "id": "s3-live-create",
       "group": "S3 实时",
-      "name": "创建实时会话",
+      "name": "实时会话 · 标准版",
       "method": "POST",
       "path": "/live/s_avatar/realtime",
       "desc": "S3 标准版实时数字人：服务端建会话，拿到 live.id / client_secret / rtc 后，浏览器再建 WS 与 RTC。创建成功只代表房间建好，WS 初始化与 RTC 入会要分开验证。",
@@ -2450,6 +2451,156 @@
       "sample": {
         "model": "vidu-s3",
         "call_mode": "video"
+      }
+    },
+    {
+      "id": "s3-component-create",
+      "group": "S3 组件版",
+      "name": "实时会话 · 组件版",
+      "method": "POST",
+      "path": "/live/s_avatar/component",
+      "desc": "S3 组件版：你负责语音识别、对话生成与语音合成，平台只把回复渲染成数字人画面并经 RTC 推送。先建会话拿 live.id / client_secret，再连 WS 发 conn_init，随后上送裸 PCM 二进制帧 + type=10 回复文本。",
+      "pathParams": [],
+      "fields": [
+        {
+          "k": "model",
+          "label": "模型",
+          "type": "pills",
+          "req": true,
+          "def": "vidu-s3",
+          "options": [
+            "vidu-s3"
+          ]
+        },
+        {
+          "k": "resolution",
+          "label": "分辨率",
+          "type": "pills",
+          "def": "720p",
+          "options": [
+            "720p",
+            "1080p",
+            "2k"
+          ]
+        },
+        {
+          "k": "avatar_id",
+          "label": "形象资产 ID",
+          "type": "text",
+          "hint": "与「形象图片」二选一，别同时填",
+          "placeholder": "已有形象填 id"
+        },
+        {
+          "k": "image_uri",
+          "label": "形象图片",
+          "type": "images",
+          "hint": "公网 URL 或 base64，单人图；≤50MB，base64 需带 data:image/… 前缀",
+          "max": 1,
+          "single": true,
+          "full": true
+        },
+        {
+          "k": "persona",
+          "label": "人设",
+          "type": "textarea",
+          "req": true,
+          "hint": "必填，5 万字以内；用于指导数字人表现，不负责生成回复内容",
+          "full": true,
+          "counter": 50000,
+          "placeholder": "你是一名友好的客服，表情自然。"
+        },
+        {
+          "k": "managed_rtc.provider",
+          "label": "托管 RTC 供应商",
+          "type": "pills",
+          "def": "artc",
+          "hint": "不填默认托管 artc；与「自有 RTC」二选一；RTMP 转推仅支持托管 artc",
+          "options": [
+            {
+              "value": "artc",
+              "label": "artc"
+            },
+            {
+              "value": "trtc",
+              "label": "trtc"
+            },
+            {
+              "value": "agora",
+              "label": "agora"
+            },
+            {
+              "value": "volcengine",
+              "label": "火山"
+            }
+          ],
+          "adv": true
+        },
+        {
+          "k": "enable_recording",
+          "label": "录播回显",
+          "type": "bool",
+          "hint": "仅托管房间有效；结束后用「录播查询」取地址",
+          "adv": true
+        },
+        {
+          "k": "rtmp_urls",
+          "label": "RTMP 转推地址（JSON 数组）",
+          "type": "json",
+          "hint": "最多 5 项，小写 rtmp:// 开头；仅托管 artc 支持",
+          "full": true,
+          "placeholder": "[\"rtmp://域名/应用/密钥\"]",
+          "adv": true
+        },
+        {
+          "k": "action.enabled",
+          "label": "运行时动作匹配",
+          "type": "bool",
+          "hint": "默认 false；按回复文本匹配动作",
+          "adv": true
+        },
+        {
+          "k": "action.library_id",
+          "label": "动作库 ID",
+          "type": "text",
+          "placeholder": "默认 \"0\" 即平台默认库",
+          "adv": true
+        },
+        {
+          "k": "customer_rtc",
+          "label": "自有 RTC 配置（JSON）",
+          "type": "json",
+          "hint": "与托管 RTC 二选一；token 必填且与频道匹配，有效期需覆盖会话",
+          "full": true,
+          "placeholder": "{\"provider\":\"artc\",\"app_id\":\"…\",\"channel_id\":\"…\",\"user_id\":\"…\",\"token\":\"…\"}",
+          "adv": true
+        },
+        {
+          "k": "__auth",
+          "label": "Authorization 写法",
+          "type": "pills",
+          "def": "",
+          "hint": "官方 Editing 文档写的是 Authorization: vda_xxx（不加 Token）；默认按 Token 发送，若返回 401/403 切到「裸 Key」再试",
+          "options": [
+            {
+              "value": "",
+              "label": "默认（Token）"
+            },
+            {
+              "value": "raw",
+              "label": "裸 Key"
+            },
+            {
+              "value": "bearer",
+              "label": "Bearer"
+            }
+          ],
+          "adv": true,
+          "uiOnly": true
+        }
+      ],
+      "sample": {
+        "model": "vidu-s3",
+        "resolution": "720p"
       }
     },
     {
@@ -3436,5 +3587,5 @@
       "sample": null
     }
   ],
-  "uploadedAt": 1796226675835
+  "uploadedAt": 1796228548289
 }

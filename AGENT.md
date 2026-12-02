@@ -222,7 +222,8 @@ S3 是**实时**产品：HTTP 只负责建会话和查账单，真正的通话�
 
 | 端点 id | 方法 / 路径 | 关键参数 |
 | --- | --- | --- |
-| `s3-live-create` | `POST /live/s_avatar/realtime` | `model=vidu-s3`、`avatar.persona`，形象二选一：`avatar.id` / `avatar.image_uri` |
+| `s3-live-create` | `POST /live/s_avatar/realtime` | 标准版：`model=vidu-s3`、`avatar.persona`，形象二选一：`avatar.id` / `avatar.image_uri` |
+| `s3-component-create` | `POST /live/s_avatar/component` | 组件版：`model=vidu-s3`、`persona`，形象二选一：`avatar_id` / `image_uri`；托管 RTC 用 `managed_rtc.provider`，自有房间用 `customer_rtc` |
 | `s3-live-get` | `GET /live/v1/lives/{live_id}` | 路径 `live_id`；返回 `billed_seconds` / `credits_cost` |
 | `s3-live-list` | `GET /live/v1/lives` | `pager.page`（从 0）、`pager.pagesz`（≤100） |
 | `s3-live-recording` | `GET /live/v1/lives/{live_id}/recording` | 需创建时 `enable_recording=true`，结束后约 2 分钟可查，地址 24 小时有效 |
@@ -253,16 +254,18 @@ S3 是**实时**产品：HTTP 只负责建会话和查账单，真正的通话�
 - 计费每秒 1 积分，余额 < 45 不能发起。
 - Editing 的 `model` 必须显式 `vidu-s3`，漏填会退回 S2 并直接拒收 S3 参数。
 
-WS 与 RTC 本工具不做（没有请求/响应形态）；需要时参考 README 4.5 的链路图，或让网页端在建会话后复制会话卡片里的 WS 地址。
+组件版由 Agent / 接入方自己完成 ASR + LLM + TTS：建会话后 WS 地址是 `/live/v1/external-lives/{live_id}/stream?conn_id=…&client_secret=…`，同样先发 `type=1 conn_init` 等 `type=2 success=true`；随后把 TTS 结果转成**裸 PCM s16le / 24kHz / mono** 二进制帧（20ms=960 字节）上送，并发 `type=10 text_msg` 回复文本。RTC 凭证在 `managed_rtc`（托管）或 `customer_rtc`（自有），不在 `rtc`。
+
+WS 与 RTC 本工具不做（没有请求/响应形态）；需要时参考 README 4.5.1 的对照表，或让网页端在建会话后复制会话卡片里的 WS 地址、`conn_init`、`call_hangup`。两版都按 1 积分/秒计费，余额 < 45 不能发起。
 
 ### 未做表单的接口
 
-组件版 `POST /live/s_avatar/component`、动作库 `/live/v1/action-libraries`（8 个）、会话中的 WS 指令，都可以用自定义路径兜底：
+组件版已有正式端点 `s3-component-create`；动作库 `/live/v1/action-libraries`（8 个）和会话中的 WS 指令没有表单，可以用自定义路径兜底：
 
 ```bash
 curl -X POST http://127.0.0.1:8931/api/agent/call \
   -H 'Content-Type: application/json' \
-  -d '{"path":"/live/s_avatar/component","method":"POST","params":{"model":"vidu-s3","image_uri":"https://…","persona":"…","managed_rtc":{"provider":"artc"}}}'
+  -d '{"endpoint":"s3-component-create","params":{"model":"vidu-s3","image_uri":"https://…","persona":"…","managed_rtc":{"provider":"artc"}}}'
 ```
 
 ---

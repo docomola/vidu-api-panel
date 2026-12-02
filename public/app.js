@@ -529,7 +529,7 @@
 
     /* ---------------------------------- S3 实时数字人 ---------------------------------- */
     {
-      id: 's3-live-create', group: 'S3 实时', name: '创建实时会话', method: 'POST', path: '/live/s_avatar/realtime',
+      id: 's3-live-create', group: 'S3 实时', name: '实时会话 · 标准版', method: 'POST', path: '/live/s_avatar/realtime',
       desc: 'S3 标准版实时数字人：服务端建会话，拿到 live.id / client_secret / rtc 后，浏览器再建 WS 与 RTC。创建成功只代表房间建好，WS 初始化与 RTC 入会要分开验证。',
       fields: [
         { k: 'model', label: '模型', type: 'pills', req: true, def: 'vidu-s3', options: ['vidu-s3'], lead: true },
@@ -599,6 +599,44 @@
         AUTH_FIELD,
       ],
       sample: { model: 'vidu-s3', call_mode: 'video' },
+    },
+    {
+      id: 's3-component-create', group: 'S3 组件版', name: '实时会话 · 组件版', method: 'POST', path: '/live/s_avatar/component',
+      desc: 'S3 组件版：你负责语音识别、对话生成与语音合成，平台只把回复渲染成数字人画面并经 RTC 推送。先建会话拿 live.id / client_secret，再连 WS 发 conn_init，随后上送裸 PCM 二进制帧 + type=10 回复文本。',
+      fields: [
+        { k: 'model', label: '模型', type: 'pills', req: true, def: 'vidu-s3', options: ['vidu-s3'], lead: true },
+        { k: 'resolution', label: '分辨率', type: 'pills', def: '720p', options: ['720p', '1080p', '2k'], lead: true },
+        { k: 'avatar_id', label: '形象资产 ID', type: 'text', placeholder: '已有形象填 id', hint: '与「形象图片」二选一，别同时填' },
+        {
+          k: 'image_uri', label: '形象图片', type: 'images', single: true, max: 1, full: true,
+          hint: '公网 URL 或 base64，单人图；≤50MB，base64 需带 data:image/… 前缀',
+        },
+        {
+          k: 'persona', label: '人设', type: 'textarea', req: true, full: true, rows: 4, counter: 50000,
+          placeholder: '你是一名友好的客服，表情自然。',
+          hint: '必填，5 万字以内；用于指导数字人表现，不负责生成回复内容',
+        },
+        {
+          k: 'managed_rtc.provider', label: '托管 RTC 供应商', type: 'pills', def: 'artc', adv: true,
+          options: [{ value: 'artc', label: 'artc' }, { value: 'trtc', label: 'trtc' }, { value: 'agora', label: 'agora' }, { value: 'volcengine', label: '火山' }],
+          hint: '不填默认托管 artc；与「自有 RTC」二选一；RTMP 转推仅支持托管 artc',
+        },
+        { k: 'enable_recording', label: '录播回显', type: 'bool', adv: true, hint: '仅托管房间有效；结束后用「录播查询」取地址' },
+        {
+          k: 'rtmp_urls', label: 'RTMP 转推地址（JSON 数组）', type: 'json', adv: true, full: true, rows: 2,
+          placeholder: '["rtmp://域名/应用/密钥"]',
+          hint: '最多 5 项，小写 rtmp:// 开头；仅托管 artc 支持',
+        },
+        { k: 'action.enabled', label: '运行时动作匹配', type: 'bool', adv: true, hint: '默认 false；按回复文本匹配动作' },
+        { k: 'action.library_id', label: '动作库 ID', type: 'text', adv: true, placeholder: '默认 "0" 即平台默认库' },
+        {
+          k: 'customer_rtc', label: '自有 RTC 配置（JSON）', type: 'json', adv: true, full: true, rows: 3,
+          placeholder: '{"provider":"artc","app_id":"…","channel_id":"…","user_id":"…","token":"…"}',
+          hint: '与托管 RTC 二选一；token 必填且与频道匹配，有效期需覆盖会话',
+        },
+        AUTH_FIELD,
+      ],
+      sample: { model: 'vidu-s3', resolution: '720p' },
     },
     {
       id: 's3-live-get', group: 'S3 实时', name: '查询会话与账单', method: 'GET', path: '/live/v1/lives/{live_id}',
@@ -1203,13 +1241,13 @@
     {
       id: 'human',
       name: '数字人',
-      ids: ['s-avatar', 's-editing', 'lip-sync', 'avatar-asset-create', 'avatar-asset-list', 'avatar-asset-get', 'avatar-asset-del'],
+      ids: ['s-avatar', 's-editing', 'lip-sync', 'avatar-asset-create', 'avatar-asset-list', 'avatar-asset-get', 'avatar-asset-del', 's3-live-create', 's3-component-create'],
     },
     {
       id: 'realtime',
       name: '实时互动',
       groups: [
-        { name: '实时会话', ids: ['s3-live-create', 's3-live-get', 's3-live-list', 's3-live-recording'] },
+        { name: '实时会话', ids: ['s3-live-get', 's3-live-list', 's3-live-recording'] },
         { name: '流式编辑', ids: ['s3-stream-create', 's3-stream-recaption'] },
         { name: '知识库', ids: ['kb-create', 'kb-list', 'kb-get', 'kb-del', 'kb-doc-add', 'kb-doc-list', 'kb-doc-del'] },
       ],
@@ -1559,6 +1597,46 @@
     </div>`;
   }
 
+  /* 数字人实时会话接入指南：标准版 / 组件版是两条不同的链路，放在表单顶部避免混淆 */
+  function avatarGuideHtml(ep) {
+    if (ep.id !== 's3-live-create' && ep.id !== 's3-component-create') return '';
+    const component = ep.id === 's3-component-create';
+    const steps = component ? [
+      ['创建会话', '<code>POST /live/s_avatar/component</code> → 保存 <code>live.id</code>、顶层 <code>client_secret</code>、<code>managed_rtc</code> 或 <code>customer_rtc</code>'],
+      ['建立控制连接', '<code>wss://{host}/live/v1/external-lives/{live_id}/stream?conn_id=…&amp;client_secret=…</code> → 首帧 <code>type=1 conn_init</code>，等 <code>type=2</code> 且 <code>success=true</code>'],
+      ['上送回复', '你的 ASR / LLM / TTS 链路生成回复：裸 <code>PCM s16le 24kHz mono</code> 二进制帧（20ms=960B），同时发 <code>type=10 text_msg</code> 回复文本'],
+      ['接收画面与结束', '按 <code>managed_rtc.provider</code> 用对应 SDK 入会订阅数字人；结束发 <code>type=5</code>，再查 <code>GET /live/v1/lives/{id}</code> 直到 <code>status=ended</code>'],
+    ] : [
+      ['创建会话', '<code>POST /live/s_avatar/realtime</code> → 保存 <code>live.id</code>、顶层 <code>client_secret</code>、<code>rtc</code>'],
+      ['建立控制连接', '<code>wss://{host}/live/ws/live/connect?live_id=…&amp;conn_id=…&amp;client_secret=…</code> → 首帧 <code>type=1 conn_init</code>，等 <code>type=2</code> 且 <code>success=true</code>'],
+      ['接入 RTC 并对话', '按 <code>rtc.provider</code> 选 SDK，用 <code>rtc</code> 入会发布麦克风、订阅数字人；文本用 <code>type=99 text_msg</code>，指定播报 <code>type=100</code>，打断 <code>type=7</code>'],
+      ['结束会话', '发 <code>type=5 call_hangup</code>，再查 <code>GET /live/v1/lives/{id}</code> 直到 <code>status=ended</code>；开录播时查 <code>/recording</code>'],
+    ];
+    const split = component
+      ? '组件版：<strong>你负责语音识别、对话生成和语音合成</strong>，平台只把回复音频渲染成数字人画面。音视频流仍走 RTC，WS 只走文本 / PCM / 控制。'
+      : '标准版：<strong>Vidu 负责语音识别、对话生成和语音合成</strong>，你只需要接 WS 控制信令和 RTC 音视频流，不用自己生成回复。';
+    const warn = component
+      ? '不要把 MP3 / WAV 文件或 base64 当 PCM 发；单帧 ≤16MiB。<code>live.status=waiting</code> 只代表创建成功，不是初始化成功。<code>rtmp_urls</code> 仅支持托管 artc。'
+      : '<code>client_secret</code>（WS 鉴权）与 <code>rtc.token</code>（入会凭证）不能互换。<code>conn_init_ack.success=true</code> 只说明控制链路 ready，不等于音视频已通；NOT_READY 可每隔 2–3 秒重发，总等待上限 60 秒。';
+    const other = component ? 's3-live-create' : 's3-component-create';
+    return `<div class="av-guide" data-av-mode="${component ? 'component' : 'standard'}">
+      <div class="av-guide-head">
+        <div class="av-guide-title"><span class="av-guide-tag">接入方式</span><strong>${component ? '组件版' : '标准版'}</strong></div>
+        <div class="av-guide-tabs" role="tablist" aria-label="数字人接入方式">
+          <button type="button" data-av-switch="s3-live-create" aria-selected="${component ? 'false' : 'true'}" class="${component ? '' : 'active'}">标准版</button>
+          <button type="button" data-av-switch="s3-component-create" aria-selected="${component ? 'true' : 'false'}" class="${component ? 'active' : ''}">组件版</button>
+        </div>
+      </div>
+      <p class="av-guide-split">${split}</p>
+      <div class="av-guide-steps">${steps.map(([t, d], i) => `<div class="av-step"><span class="av-step-n">${i + 1}</span><div><strong>${esc(t)}</strong><div>${d}</div></div></div>`).join('')}</div>
+      <div class="av-guide-warn">${warn}</div>
+      <div class="av-guide-foot">
+        <span>两边都是 1 积分 / 秒，余额低于 45 积分不能发起；以服务端账单为准。</span>
+        <button class="mini-btn" type="button" data-av-switch="${other}">切到${component ? '标准版' : '组件版'} →</button>
+      </div>
+    </div>`;
+  }
+
   function renderForm() {
     const ep = currentEndpoint();
     ensureDefaults(ep);
@@ -1566,7 +1644,7 @@
     const visible = (ep.fields || []).concat([PATH_FIELD]).filter((f) => fieldVisible(f, d));
     const pathParams = ep.pathParams || [];
 
-    const blocks = [];
+    const blocks = [avatarGuideHtml(ep)];
 
     if (pathParams.length) {
       blocks.push(`<div class="param-grid no-border">${pathParams.map((p) => `
@@ -2139,7 +2217,7 @@
   }
 
   /* 实时会话卡片：创建会话后最容易卡在「拿到 live.id 却不知道怎么连 WS」 */
-  const LIVE_KIND = { 's3-live-create': 'avatar', 's3-live-get': 'avatar', 's3-stream-create': 'editing' };
+  const LIVE_KIND = { 's3-live-create': 'avatar', 's3-component-create': 'component', 's3-live-get': 'avatar', 's3-stream-create': 'editing' };
 
   function liveCardHtml() {
     const res = state.response;
@@ -2149,43 +2227,64 @@
     const j = res.json;
     const live = j.live || {};
     if (!live.id) return '';
+    const component = kind === 'component';
 
     const cfg = activeConfig();
     const host = ((cfg && cfg.baseUrl) || DEFAULT_BASE).replace(/^https?:\/\//, '').replace(/\/+$/, '');
     const secret = j.client_secret || '';
     const conn = 'app-conn-1';
     const qs = (o) => Object.keys(o).map((k) => `${k}=${encodeURIComponent(o[k])}`).join('&');
-    const ws = kind === 'editing'
-      ? `wss://${host}/live/s_editing/realtime/${live.id}/stream?${qs({ conn_id: conn, client_secret: secret })}`
-      : `wss://${host}/live/ws/live/connect?${qs({ live_id: live.id, conn_id: conn, client_secret: secret })}`;
+    const ws = component
+      ? `wss://${host}/live/v1/external-lives/${live.id}/stream?${qs({ conn_id: conn, client_secret: secret })}`
+      : kind === 'editing'
+        ? `wss://${host}/live/s_editing/realtime/${live.id}/stream?${qs({ conn_id: conn, client_secret: secret })}`
+        : `wss://${host}/live/ws/live/connect?${qs({ live_id: live.id, conn_id: conn, client_secret: secret })}`;
 
-    const rtc = j.rtc || j.managed_rtc || {};
+    const rtc = j.rtc || j.managed_rtc || j.customer_rtc || {};
+    const init = JSON.stringify({ type: 1, live_id: String(live.id), conn_id: conn, seq_id: 1, payload: { conn_init: { version: 1 } } }, null, 2);
+    const hang = JSON.stringify({
+      type: 5, live_id: String(live.id), conn_id: conn, seq_id: 12,
+      payload: component ? { hangup: { hangup_reason: 'client_hangup' } } : {},
+    }, null, 2);
+
     const rows = [
       ['模型 / 模式', [live.model, live.call_mode, live.resolution].filter(Boolean).join(' · ')],
-      ['RTC', rtc.provider ? `${rtc.provider}${rtc.channel_id ? ' · 频道 ' + rtc.channel_id : ''}` : '未返回（可能用了自有房间）'],
+      ['RTC', rtc.provider ? `${rtc.provider}${rtc.channel_id ? ' · 频道 ' + rtc.channel_id : ''}${rtc.token_expire_at ? ' · token 到期 ' + rtc.token_expire_at : ''}` : '未返回（可能用了自有房间）'],
       ['计费', (Number(live.billed_seconds) > 0 || live.status === 'ended')
         ? `${live.billed_seconds || 0} 秒 · ${live.credits_cost || 0} 积分`
         : ''],
       ['结束原因', live.close_reason || ''],
+      ['排查 ID', live.trace_id || ''],
       ['client_secret', secret ? secret.slice(0, 6) + '…' + secret.slice(-4) : '未返回，无法建 WS'],
     ].filter(([, v]) => v);
 
-    const step = kind === 'editing'
-      ? '下一步：连 WS 发 <code>type=1 / conn_init</code>，收到 <code>type=2</code> 且 <code>success=true</code> 后，再用 RTC 推原始视频、订阅 <code>render_uid</code> 的画面；改效果发 <code>type=19</code>，结果看 <code>type=104</code>（source=editing）。'
-      : '下一步：连 WS 发 <code>type=1 / conn_init</code>，收到 <code>type=2</code> 且 <code>success=true</code> 后，再用 <code>rtc</code> 里的凭证入会发麦克风、订阅数字人；挂断发 <code>type=5</code>。';
+    const step = component
+      ? '初始化成功后，把你的 TTS 结果转成 <code>PCM s16le / 24kHz / mono</code> 裸二进制帧（20ms=960B）通过 WS 发送，同时发 <code>type=10 text_msg</code> 回复文本；RTC 只用来接收数字人画面。挂断后查 <code>status=ended</code>。'
+      : kind === 'editing'
+        ? '初始化成功后，用 <code>rtc</code> 推原始视频、订阅 <code>render_uid</code> 的画面；改效果发 <code>type=19</code>，结果看 <code>type=104</code>（source=editing）。'
+        : '初始化成功后，用 <code>rtc</code> 凭证入会发麦克风、订阅数字人；文本对话用 <code>type=99 text_msg</code>，指定播报 <code>type=100</code>，打断 <code>type=7</code>。别把 <code>client_secret</code> 当成 <code>rtc.token</code>。';
 
     return `<div class="task-card live-card">
       <div class="task-top">
-        <span class="task-title">${kind === 'editing' ? '编辑会话' : '实时会话'}</span>
+        <span class="task-title">${component ? '组件版会话' : kind === 'editing' ? '编辑会话' : '实时会话'}</span>
         <span class="state-pill ${live.status === 'on_live' ? 'state-success' : (live.status === 'ended' ? '' : 'state-processing')}">${esc(live.status || 'waiting')}</span>
         <span class="task-id">live.id ${esc(live.id)}</span>
         <button class="mini-btn" type="button" data-live-act="copy-id">复制 ID</button>
       </div>
       <div class="lv-rows">${rows.map(([k, v]) => `<div class="lv-row"><span class="lv-k">${esc(k)}</span><span class="lv-v">${esc(String(v))}</span></div>`).join('')}</div>
-      ${secret ? `<div class="lv-actions">
-        <button class="mini-btn" type="button" data-live-act="copy-ws" data-ws="${esc(ws)}">复制 WS 连接地址</button>
+      <div class="lv-actions">
+        <button class="mini-btn" type="button" data-live-act="query-live">查会话与账单</button>
+        ${secret ? `<button class="mini-btn" type="button" data-live-act="copy-ws" data-ws="${esc(ws)}">复制 WS 连接地址</button>` : ''}
         <span class="field-hint">浏览器端用 client_secret 建 WS；服务端可用 Authorization 头代替</span>
-      </div>` : ''}
+      </div>
+      <div class="req-section">
+        <div class="req-section-head"><span>第一步 · 初始化 conn_init</span><button class="mini-btn" type="button" data-live-act="copy-init" data-init="${esc(init)}">复制</button></div>
+        <pre class="code">${escCode(init)}</pre>
+      </div>
+      <div class="req-section">
+        <div class="req-section-head"><span>结束时 · call_hangup</span><button class="mini-btn" type="button" data-live-act="copy-hangup" data-hangup="${esc(hang)}">复制</button></div>
+        <pre class="code">${escCode(hang)}</pre>
+      </div>
       <div class="field-hint lv-step">${step}</div>
     </div>`;
   }
@@ -2702,7 +2801,19 @@
       const live = e.target.closest('[data-live-act]');
       if (live) {
         const kind = live.dataset.liveAct;
-        const text = kind === 'copy-ws' ? live.dataset.ws : (state.response && state.response.json && state.response.json.live || {}).id;
+        if (kind === 'query-live') {
+          const id = (state.response && state.response.json && state.response.json.live || {}).id;
+          if (!id) return;
+          draftOf('s3-live-get').live_id = String(id);
+          gotoEndpoint('s3-live-get');
+          scheduleDraftSave();
+          toast('已带入 live_id，可查状态与账单', 'ok');
+          return;
+        }
+        const text = kind === 'copy-ws' ? live.dataset.ws
+          : kind === 'copy-init' ? live.dataset.init
+          : kind === 'copy-hangup' ? live.dataset.hangup
+          : (state.response && state.response.json && state.response.json.live || {}).id;
         if (!text) return;
         copyText(text).then((ok) => toast(ok ? '已复制' : '复制失败，请手动选中', ok ? 'ok' : 'err'));
         return;
@@ -2802,6 +2913,8 @@
     });
 
     form.addEventListener('click', (e) => {
+      const avSwitch = e.target.closest('[data-av-switch]');
+      if (avSwitch) { gotoEndpoint(avSwitch.dataset.avSwitch); return; }
       const adv = e.target.closest('[data-adv-toggle]');
       if (adv) {
         const open = !adv.classList.contains('open');

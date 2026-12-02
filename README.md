@@ -2,9 +2,9 @@
 
 # Vidu API Panel
 
-跑在自己电脑上的 **Vidu 开放平台调试台** —— 41 个接口、零第三方依赖、单文件 Python 后端
+跑在自己电脑上的 **Vidu 开放平台调试台** —— 42 个接口、零第三方依赖、单文件 Python 后端
 
-[![endpoints](https://img.shields.io/badge/endpoints-41-3b82f6?style=flat-square)](#覆盖范围)
+[![endpoints](https://img.shields.io/badge/endpoints-42-3b82f6?style=flat-square)](#覆盖范围)
 [![python](https://img.shields.io/badge/python-3.8%2B-3776ab?style=flat-square&logo=python&logoColor=white)](#快速开始)
 [![dependencies](https://img.shields.io/badge/dependencies-0-16a34a?style=flat-square)](#技术选型)
 [![license](https://img.shields.io/badge/license-MIT-111111?style=flat-square)](LICENSE)
@@ -20,7 +20,7 @@ Vidu（生数科技）开放平台的官方调试台是网页版：能发请求�
 这个项目把它整个搬到本机，做成一个可以自己改、自己扩的调试面板：
 
 - **后端一个文件**：`server.py`，只用 Python 标准库，负责转发请求（绕开浏览器 CORS）、把生成资产下载到本机、给本机 Agent 提供 JSON API；
-- **前端不用构建**：`public/` 下就是原生 JS + CSS，41 个接口的表单全部由 schema 驱动生成，改完刷新即可，没有 `npm install`；
+- **前端不用构建**：`public/` 下就是原生 JS + CSS，42 个接口的表单全部由 schema 驱动生成，改完刷新即可，没有 `npm install`；
 - **数据都留在本地**：API Key 存在浏览器 `localStorage`，下载的视频 / 图片 / 音频存在项目目录的 `data/`，仓库里没有任何密钥。
 
 > 本页所有截图均使用演示 Key（`vda_demo_…`）与模拟返回生成，不含真实凭据；`data/` 与 `agent/configs.json` 也已加入 `.gitignore`，不会被提交。
@@ -29,7 +29,7 @@ Vidu（生数科技）开放平台的官方调试台是网页版：能发请求�
 
 | 能力 | 说明 |
 | --- | --- |
-| **41 个接口开箱可用** | 视频生成 8 · 图像生成 1 · 音频生成 5 · 数字人 7 · 实时互动 13 · 记忆库 4 · 账户与任务 3，含 S2 数字人、S3 实时会话与知识库 |
+| **42 个接口开箱可用** | 视频生成 8 · 图像生成 1 · 音频生成 5 · 数字人 9 · 实时互动 12 · 记忆库 4 · 账户与任务 3，含 S2 数字人、S3 标准版 / 组件版实时会话与知识库 |
 | **表单自动生成** | 字段名、必填、枚举、取值范围都从接口定义推出来；模型下拉按族分组，选中后实时显示支持的时长与分辨率 |
 | **异步任务自动轮询** | 识别 `task_id` 后每 5 秒查一次，`created → queueing → processing → success` 实时刷新，成品视频直接内嵌播放 |
 | **生成资产本地化** | 结果链接会过期，所以把文件真的下载到本机：按视频 / 图片 / 音频分类、可打标签、可搜索、视频支持拖动播放（服务端 `Range`） |
@@ -82,7 +82,7 @@ python3 server.py
 | 页签 | 内容 |
 | --- | --- |
 | 快速上手 | 配置 Key → 选接口 → 填参数 → 发送 → 看结果 → 等任务 → 存资产，七步 + 资产库说明 + 三个容易踩的坑 |
-| 接口速查 | 41 个接口按组列出，点一行直接切过去，表单自动重建 |
+| 接口速查 | 42 个接口按组列出，点一行直接切过去，表单自动重建 |
 | Agent 接入 | 本机 Agent API 状态、三步 curl、可复制的接入 Prompt、同步/删除 Key、端点表 |
 
 下面的功能说明对应「接口调试」页本身。
@@ -99,12 +99,13 @@ python3 server.py
 - 当前选中的配置、草稿参数、请求历史、主题偏好全部持久化在 `localStorage`
 
 **接口选择与参数表单**
-- 41 个接口，侧栏按业务线分 7 组（一级可折叠，折叠状态记在 `localStorage`）：
-  - **视频生成** 8、**图像生成** 1、**音频生成** 5、**数字人** 7、**实时互动** 13、**记忆库** 4、**账户与任务** 3
+- 42 个接口，侧栏按业务线分 7 组（一级可折叠，折叠状态记在 `localStorage`）：
+  - **视频生成** 8、**图像生成** 1、**音频生成** 5、**数字人** 9、**实时互动** 12、**记忆库** 4、**账户与任务** 3
   - 音频生成把音色资产一起收进来：文生音频、可控文生音效 + 克隆音色、音色列表、删除音色
-  - 数字人里既有 S2 的离线能力（数字人 / 视频编辑 / 对口型），也有 S3 的人设管理（创建 / 列表 / 查询 / 删除）
+  - 数字人里既有 S2 的离线能力（数字人 / 视频编辑 / 对口型）和 S3 人设管理（创建 / 列表 / 查询 / 删除），也有 S3 实时会话的**标准版**与**组件版**两种接入
   - 实时互动条目多，组内再分「实时会话 / 流式编辑 / 知识库」；其余分类直接平铺，避免出现「视频 › 视频」这种重复层级
 - 层级只用**字号 + 缩进**表达、不放图标：一级 15px 加粗、分组 13.5px 灰色标签（后跟条数）、接口 12px；刷新后自动展开当前接口所在的分类
+- 选中「实时会话 · 标准版 / 组件版」时，表单顶部会出现**接入方式卡片**：职责分工、四步链路、关键信令与易错点一眼可见，两个 Tab 之间可直接切换接口
 - 表单按接口定义自动生成，标注字段名、是否必填、取值范围与官方限制说明
 - 模型下拉按族分组（Vidu Q4 / Q3 / Q2 / Q1 / 2.x / Audio / S），共 13 个模型 ID，选中后实时显示该模型支持的时长与分辨率；需要文档外的 id 时选「自定义模型 ID…」直接填
 - 比例、分辨率、水印位置用胶囊选择；布尔字段支持 `不传 / true / false` 三态（不传即使用服务端默认值，请求体更干净）
@@ -406,7 +407,7 @@ S3 分两条线：**S3-Avatar**（实时交互数字人）与 **S3-Editing**（�
 | 形态 | 形态说明 | 本工具 |
 | --- | --- | --- |
 | Avatar 标准版 | 服务端建会话 → WS 信令 → RTC 收发 | ✅ HTTP 部分已接（建会话 / 查账单 / 会话历史 / 录播） |
-| Avatar 组件版 | `POST /live/s_avatar/component`，链路同上 | ⛔ 未做表单，可用「请求路径覆盖」调 |
+| Avatar 组件版 | `POST /live/s_avatar/component`，链路不同（见 4.5.1） | ✅ 已做表单（建会话 + 会话卡片） |
 | Editing 实时 | `POST /live/v1/streams` → WS 推流 → RTC 收结果 | ✅ HTTP 部分已接（建会话 / 提示词增强） |
 | 配套资产 | 音色、动作库、记忆、知识库 | 音色 / 记忆 / 知识库已接；动作库走路径覆盖 |
 
@@ -423,6 +424,30 @@ type=5 call_hangup                     → 挂断，再查 GET /live/v1/lives/{i
 Editing 的差别：创建用 `POST /live/v1/streams`（`model` 必须显式写 `vidu-s3`，漏填会退回 S2 并拒收 S3 参数），WS 地址是 `wss://{host}/live/s_editing/realtime/{live_id}/stream`，会话中改效果发 `type=19`，结果看 `type=104`（`payload.msg.source=editing`），不再有旧的 `type=13/14`。
 
 ![S3 创建实时会话](docs/s3-live.png)
+
+#### 4.5.1 标准版与组件版：怎么选
+
+两版都支持 `vidu-s3`、都按 1 积分/秒计费（余额 < 45 积分不能发起），区别只在「谁负责对话」：
+
+| | 标准版 `POST /live/s_avatar/realtime` | 组件版 `POST /live/s_avatar/component` |
+| --- | --- | --- |
+| ASR / LLM / TTS | Vidu 平台负责 | **接入方自己负责** |
+| 平台负责 | 渲染 + RTC 推流 + 对话 | 只把回复音频渲染成画面并 RTC 推流 |
+| WS 地址 | `/live/ws/live/connect?live_id=…&conn_id=…&client_secret=…` | `/live/v1/external-lives/{live_id}/stream?conn_id=…&client_secret=…` |
+| 初始化 | `type=1 conn_init` → `type=2` 且 `success=true` | 同左，但成功前不能发 PCM |
+| 回复上送 | `type=99 text_msg` / `type=100 text_tts` | **裸 PCM s16le / 24kHz / mono 二进制帧** + `type=10 text_msg` |
+| RTC 凭证 | 响应顶层 `rtc` | `managed_rtc`（托管）或 `customer_rtc`（自有） |
+| 挂断 | `type=5` → 查 `status=ended` | `type=5` + `hangup_reason` → 查 `status=ended` |
+
+规范流程（两版共用前两步）：
+
+1. **建会话**：拿到 `live.id`、顶层 `client_secret` 和 RTC 凭证；`live.status=waiting` 只表示会话已创建。
+2. **WS 初始化**：打开连接后第一帧发 `type=1 conn_init`；只有 `type=2` 的 `payload.conn_init_ack.success === true` 才算控制链路就绪。`NOT_READY` 可每 2–3 秒重发（上限 60 秒），`LIVE_ENDED` 需重建。
+3. **媒体 / 业务**：标准版用响应 `rtc.provider` 对应的 SDK 入会、发麦克风、订阅数字人；组件版把 TTS 转成裸 PCM（20ms=960 字节）通过 WS 二进制帧发送，并用 `type=10` 发对应回复文本。
+4. **结束**：发 `type=5`，再查 `GET /live/v1/lives/{live_id}` 直到 `status=ended`；监听 `type=6 force_hangup` 与 WS `close` / `error` 兜底。
+
+调试台在两个接口的响应区会渲染会话卡片，直接给出拼好的 WS 地址、`conn_init` 与 `call_hangup` JSON（可一键复制），并有「查会话与账单」按钮带着 `live_id` 跳到查询接口。注意：`client_secret` 是 WS 鉴权凭证，`rtc.token` 是入会凭证，两者不能互换；不要把 API Key 下发给浏览器。
+
 
 **为什么只做了 HTTP 这一段**：WS 信令 + RTC 推流没有「发一个请求看一个 JSON」的形态，塞进表单没意义。控制台在建会话成功后会在响应区渲染一张**会话卡片**，把拼好的 WS 地址直接给出（点一下复制），剩下的事交给你的客户端。
 
@@ -484,7 +509,7 @@ Editing 的差别：创建用 `POST /live/v1/streams`（`model` 必须显式写 
 | ✅ 已覆盖 | S3 实时（Avatar 标准版 / Editing）的 HTTP 部分：建会话、查询会话与账单、会话历史、录播、提示词增强（6 个接口） |
 | ✅ 已覆盖 | S3 配套资产：音色（3）、长期记忆（4）、知识库与文档（7） |
 | ⛔ 未接入 | 实时链路本体（WS 信令 `conn_init` / `call_hangup` / `type=19`、RTC 推流订阅）—— 不是「发请求看响应」的形态，只给出流程与会话卡片 |
-| ⛔ 未接入 | Avatar 组件版 `POST /live/s_avatar/component`、动作库 `/live/v1/action-libraries` 8 个接口 —— 未做表单，可用「请求路径覆盖」或 Agent 的 `path` 直接调 |
+| ⛔ 未接入 | 动作库 `/live/v1/action-libraries` 8 个接口 —— 未做表单，可用「请求路径覆盖」或 Agent 的 `path` 直接调 |
 | ⚠️ 未实测 | 以上 S3 接口只用无效 Key 验证过路径与请求体（网关一律 403），真实返回需账号有 S3 权限后复核 |
 | ⛔ 未接入 | 音色列表全量同步 —— 内置常用音色，其他语种查官方表后手填 |
 | ⛔ 未接入 | `ssupload:?id=<素材ID>` 素材库上传 —— 该形态没有公开上传接口，只能拿到已有素材 ID 时填进 URL 字段 |
