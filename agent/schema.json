@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T16:22:28.284Z",
+  "generatedAt": "2026-12-03T07:46:32.527Z",
   "tool": "vidu-console",
   "groups": [
     "实时会话",
@@ -48,25 +48,14 @@
     {
       "id": "human",
       "name": "数字人",
-      "count": 9,
+      "count": 10,
       "endpoints": [
-        "s-avatar",
+        "s3-live-create",
+        "s3-component-create",
         "s-editing",
         "lip-sync",
-        "avatar-asset-create",
-        "avatar-asset-list",
-        "avatar-asset-get",
-        "avatar-asset-del",
-        "s3-live-create",
-        "s3-component-create"
+        "avatar-manager"
       ],
-      "groups": []
-    },
-    {
-      "id": "realtime",
-      "name": "实时互动",
-      "count": 12,
-      "endpoints": [],
       "groups": [
         {
           "name": "实时会话",
@@ -82,7 +71,20 @@
             "s3-stream-create",
             "s3-stream-recaption"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "name": "记忆库",
+      "count": 11,
+      "endpoints": [
+        "memory-create",
+        "memory-search",
+        "memory-list",
+        "memory-del"
+      ],
+      "groups": [
         {
           "name": "知识库",
           "endpoints": [
@@ -96,18 +98,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "memory",
-      "name": "记忆库",
-      "count": 4,
-      "endpoints": [
-        "memory-create",
-        "memory-search",
-        "memory-list",
-        "memory-del"
-      ],
-      "groups": []
     },
     {
       "id": "account",
@@ -2115,7 +2105,9 @@
           "req": true,
           "def": "vidu-s3",
           "options": [
-            "vidu-s3"
+            "vidu-s3",
+            "vidu-s2",
+            "vidu-s1"
           ]
         },
         {
@@ -2137,13 +2129,22 @@
         {
           "k": "resolution",
           "label": "分辨率",
-          "type": "pills",
+          "type": "select",
           "def": "720p",
           "options": [
+            "540p",
             "720p",
             "1080p",
             "2k"
           ]
+        },
+        {
+          "k": "__avatar_pick",
+          "label": "从人设列表选择",
+          "type": "avatarPick",
+          "hint": "点「加载」拉取账号已有形象，选中后自动填入下面的形象 ID；也可直接手填 ID 或上传图片",
+          "full": true,
+          "uiOnly": true
         },
         {
           "k": "avatar.id",
@@ -2368,7 +2369,7 @@
           "k": "knowledge_retrieval.provider",
           "label": "知识来源",
           "type": "pills",
-          "hint": "选平台知识库时填「知识库 ID」即可，库在「知识库」分组维护",
+          "hint": "选平台知识库时填「知识库 ID」即可，库在「记忆库 › 知识库」分组维护",
           "options": [
             {
               "value": "vidu",
@@ -2459,7 +2460,7 @@
       "name": "实时会话 · 组件版",
       "method": "POST",
       "path": "/live/s_avatar/component",
-      "desc": "S3 组件版：你负责语音识别、对话生成与语音合成，平台只把回复渲染成数字人画面并经 RTC 推送。先建会话拿 live.id / client_secret，再连 WS 发 conn_init，随后上送裸 PCM 二进制帧 + type=10 回复文本。",
+      "desc": "实时数字人组件版：你负责语音识别、对话生成与语音合成，平台只把回复渲染成数字人画面并经 RTC 推送。支持 vidu-s3 / vidu-s2 / vidu-s1，先建会话拿 live.id / client_secret，再连 WS 发 conn_init，随后上送裸 PCM 二进制帧 + type=10 回复文本。",
       "pathParams": [],
       "fields": [
         {
@@ -2469,19 +2470,30 @@
           "req": true,
           "def": "vidu-s3",
           "options": [
-            "vidu-s3"
+            "vidu-s3",
+            "vidu-s2",
+            "vidu-s1"
           ]
         },
         {
           "k": "resolution",
           "label": "分辨率",
-          "type": "pills",
+          "type": "select",
           "def": "720p",
           "options": [
+            "540p",
             "720p",
             "1080p",
             "2k"
           ]
+        },
+        {
+          "k": "__avatar_pick",
+          "label": "从人设列表选择",
+          "type": "avatarPick",
+          "hint": "点「加载」拉取账号已有形象，选中后自动填入下面的形象 ID；也可直接手填 ID 或上传图片",
+          "full": true,
+          "uiOnly": true
         },
         {
           "k": "avatar_id",
@@ -3587,5 +3599,5 @@
       "sample": null
     }
   ],
-  "uploadedAt": 1796228548289
+  "uploadedAt": 1796283992545
 }

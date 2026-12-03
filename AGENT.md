@@ -61,7 +61,7 @@ curl -X POST http://127.0.0.1:8931/api/agent/run \
 
 > 资产相关的四个接口挂在 `/api/assets`，不在 `/api/agent` 下，但同源规则一致（本机进程可直接调用）。
 >
-> `schema.domains` 给的是调试台侧栏目录：`[{id, name, count, endpoints:[id], groups:[{name, endpoints:[id]}]}]`，共 7 个分类（视频生成 / 图像生成 / 音频生成 / 数字人 / 实时互动 / 记忆库 / 账户与任务）；只有「实时互动」有 `groups`，其余分类的接口直接在 `endpoints` 里。`schema.groups` 是旧字段（只含子分组名），新代码请按 `domains` 遍历。
+> `schema.domains` 给的是调试台侧栏目录：`[{id, name, count, endpoints:[id], groups:[{name, endpoints:[id]}]}]`，共 6 个分类（视频生成 / 图像生成 / 音频生成 / 数字人 / 记忆库 / 账户与任务）；「数字人」的 `endpoints` 是平铺的实时会话创建 / 视频编辑 / 对口型 + 一个 `avatar-manager` 聚合页入口（前端页面，不在 `schema.endpoints` 里，底层对应 4 个 `avatar-asset-*` 接口），`groups` 是「实时会话 / 流式编辑」；「记忆库」的 `endpoints` 是 4 个 `memory-*`，`groups` 是「知识库」（7 个 `kb-*`）；其余分类接口直接在 `endpoints` 里。`schema.groups` 是旧字段（只含子分组名），新代码请按 `domains` 遍历。
 
 ---
 
@@ -157,7 +157,7 @@ curl -X POST http://127.0.0.1:8931/api/agent/run \
 
 ### 数字人设资产（`avatar-asset-*`）
 
-实时版 / 组件版创建会话时可以直接引用形象资产 `id`，省掉每次传图。资产 90 天后自动删除。
+实时版 / 组件版创建会话时可以直接引用形象资产 `id`，省掉每次传图。资产 90 天后自动删除。调试台侧栏的「人设管理」是一个聚合页面（`avatar-manager`，前端虚拟入口，不在 `schema.endpoints`），把这 4 个端点做成 4 个 Tab；Agent 调用仍用下面 4 个真实端点。
 
 | 端点 id | 方法 / 路径 | 关键参数 |
 | --- | --- | --- |
@@ -222,8 +222,8 @@ S3 是**实时**产品：HTTP 只负责建会话和查账单，真正的通话�
 
 | 端点 id | 方法 / 路径 | 关键参数 |
 | --- | --- | --- |
-| `s3-live-create` | `POST /live/s_avatar/realtime` | 标准版：`model=vidu-s3`、`avatar.persona`，形象二选一：`avatar.id` / `avatar.image_uri` |
-| `s3-component-create` | `POST /live/s_avatar/component` | 组件版：`model=vidu-s3`、`persona`，形象二选一：`avatar_id` / `image_uri`；托管 RTC 用 `managed_rtc.provider`，自有房间用 `customer_rtc` |
+| `s3-live-create` | `POST /live/s_avatar/realtime` | 标准版：`model=vidu-s3 / vidu-s2 / vidu-s1`、`resolution=540p / 720p / 1080p / 2k`、`avatar.persona`，形象二选一：`avatar.id` / `avatar.image_uri`（界面可从人设列表一键加载） |
+| `s3-component-create` | `POST /live/s_avatar/component` | 组件版：`model=vidu-s3 / vidu-s2 / vidu-s1`、`resolution=540p / 720p / 1080p / 2k`、`persona`，形象二选一：`avatar_id` / `image_uri`（界面可从人设列表一键加载）；托管 RTC 用 `managed_rtc.provider`，自有房间用 `customer_rtc` |
 | `s3-live-get` | `GET /live/v1/lives/{live_id}` | 路径 `live_id`；返回 `billed_seconds` / `credits_cost` |
 | `s3-live-list` | `GET /live/v1/lives` | `pager.page`（从 0）、`pager.pagesz`（≤100） |
 | `s3-live-recording` | `GET /live/v1/lives/{live_id}/recording` | 需创建时 `enable_recording=true`，结束后约 2 分钟可查，地址 24 小时有效 |

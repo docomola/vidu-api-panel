@@ -29,7 +29,7 @@ Vidu（生数科技）开放平台的官方调试台是网页版：能发请求�
 
 | 能力 | 说明 |
 | --- | --- |
-| **42 个接口开箱可用** | 视频生成 8 · 图像生成 1 · 音频生成 5 · 数字人 9 · 实时互动 12 · 记忆库 4 · 账户与任务 3，含 S2 数字人、S3 标准版 / 组件版实时会话与知识库 |
+| **42 个接口开箱可用** | 视频生成 8 · 图像生成 1 · 音频生成 5 · 数字人 14 · 记忆库 11 · 账户与任务 3，含 S2 数字人、S3 标准版 / 组件版实时会话、流式编辑、长期记忆与知识库 |
 | **表单自动生成** | 字段名、必填、枚举、取值范围都从接口定义推出来；模型下拉按族分组，选中后实时显示支持的时长与分辨率 |
 | **异步任务自动轮询** | 识别 `task_id` 后每 5 秒查一次，`created → queueing → processing → success` 实时刷新，成品视频直接内嵌播放 |
 | **生成资产本地化** | 结果链接会过期，所以把文件真的下载到本机：按视频 / 图片 / 音频分类、可打标签、可搜索、视频支持拖动播放（服务端 `Range`） |
@@ -99,16 +99,21 @@ python3 server.py
 - 当前选中的配置、草稿参数、请求历史、主题偏好全部持久化在 `localStorage`
 
 **接口选择与参数表单**
-- 42 个接口，侧栏按业务线分 7 组（一级可折叠，折叠状态记在 `localStorage`）：
-  - **视频生成** 8、**图像生成** 1、**音频生成** 5、**数字人** 9、**实时互动** 12、**记忆库** 4、**账户与任务** 3
+- 42 个接口，侧栏按业务线分 6 组（一级可折叠，折叠状态记在 `localStorage`）：
+  - **视频生成** 8、**图像生成** 1、**音频生成** 5、**数字人** 14、**记忆库** 11、**账户与任务** 3
   - 音频生成把音色资产一起收进来：文生音频、可控文生音效 + 克隆音色、音色列表、删除音色
-  - 数字人里既有 S2 的离线能力（数字人 / 视频编辑 / 对口型）和 S3 人设管理（创建 / 列表 / 查询 / 删除），也有 S3 实时会话的**标准版**与**组件版**两种接入
-  - 实时互动条目多，组内再分「实时会话 / 流式编辑 / 知识库」；其余分类直接平铺，避免出现「视频 › 视频」这种重复层级
+  - 数字人把**实时会话 · 标准版 / 组件版**与视频编辑、对口型平铺在顶部，外加一个「人设管理」入口——点进去是一个独立页面，把创建 / 列表 / 查询 / 删除 4 个人设接口整合在 4 个 Tab 里
+  - 原「实时互动」的实时会话与流式编辑并入数字人，作为二级分组排在下面：「实时会话」（查询会话与账单 / 会话历史 / 录播查询）、「流式编辑」（创建编辑会话 / 提示词增强）
+  - 记忆库栏目下平铺 4 个长期记忆接口，再用二级分组「知识库」收拢库与文档的增删查（7 个），两者都是会话的上下文来源，放一起便于对照
+- **人设管理页**：一个侧栏入口打开独立页面，顶部 4 个 Tab（人设列表 / 创建人设 / 查询人设 / 删除人设，带 HTTP 方法徽章）。列表按卡片展示形象、名称、状态与查询/复制 ID/删除操作，支持分页；创建页支持本地图片转 Base64 或填 URL；查询按 ID 看详情、删除带二次确认。四次操作都走真实的 `/live/v1/avatars` 接口，响应与历史复用下方结果区
 - 层级只用**字号 + 缩进**表达、不放图标：一级 15px 加粗、分组 13.5px 灰色标签（后跟条数）、接口 12px；刷新后自动展开当前接口所在的分类
-- 选中「实时会话 · 标准版 / 组件版」时，表单顶部会出现**接入方式卡片**：职责分工、四步链路、关键信令与易错点一眼可见，两个 Tab 之间可直接切换接口
-- 表单按接口定义自动生成，标注字段名、是否必填、取值范围与官方限制说明
+- 「数字人」栏目把**实时会话 · 标准版 / 组件版**放在顶部，离线 S2 数字人入口已收起，避免与下面的人设资产重复
+- 选中「实时会话 · 标准版 / 组件版」时，表单顶部会出现**实时预览台**：左侧形象画面可在 **9:16 竖屏 / 16:9 横屏**之间切换（填入形象图片即实时显示，支持全屏）、模型/分辨率/音色标签、开始通话与关闭画面按钮；右侧对话面板可切换「对话 / 朗读 / 动作 / 纯对话」并本地模拟收发消息。预览按表单参数联动，仅在本地模拟、不发起真实会话也不会消耗积分
+- 表单按接口定义自动生成，标注字段名、是否必填、取值范围与官方限制说明；所有固定取值的选项统一用**下拉菜单**，不再平铺胶囊，参数更集中
+- 实时会话表单提供**「从人设列表选择」**：点「加载列表」拉取账号已创建的人设，选中后自动填入形象 ID（并清空冲突的形象图片），省去手记 ID
+- 知识库 7 个接口顶部有**「怎么用」四步流程条**：新建知识库 → 添加文档 → 会话开启检索 → 对话自动召回，底部可直接跳转到「实时会话 · 标准版」启用检索
 - 模型下拉按族分组（Vidu Q4 / Q3 / Q2 / Q1 / 2.x / Audio / S），共 13 个模型 ID，选中后实时显示该模型支持的时长与分辨率；需要文档外的 id 时选「自定义模型 ID…」直接填
-- 比例、分辨率、水印位置用胶囊选择；布尔字段支持 `不传 / true / false` 三态（不传即使用服务端默认值，请求体更干净）
+- 比例、分辨率、水印位置同样是下拉菜单；布尔字段支持 `不传 / true / false` 三态（不传即使用服务端默认值，请求体更干净）
 - 图片字段是一个虚线投放区：点击选本地文件、直接把文件拖进来，或手动填图片 URL；本地文件自动转 Base64（接口接受 `data:image/...;base64,`）
 - 提示词带字数统计（上限随接口变化）；`voice_id`、`wm_position` 等联动字段按条件显示
 - 数字人接口支持「音频驱动 / 文本驱动」切换，音频可填 URL 或选本地文件转 Base64 并直接试听
@@ -298,17 +303,17 @@ state = success → creations[].url 下载（主站文档标注 1 小时；数�
 | 数字人 | 视频编辑 S2（非实时） | `POST /ent/s_editing/offline` | `video` `actions[]` |
 | 数字人 | 对口型 | `POST /ent/v2/lip-sync` | `video_url` + `audio_url` / `text` |
 | 数字人 | 创建人设 | `POST /live/v1/avatars` | `image_uri`（1 张单人图） |
-| 数字人 | 人设列表 | `GET /live/v1/avatars?pager.page=&pager.pagesz=` | — |
+| 数字人 | 人设列表 | `GET /live/v1/avatars?pager.page=&pager.pagesz=` | —（实时会话表单里也可一键加载复用） |
 | 数字人 | 查询人设 | `GET /live/v1/avatars/{id}` | 路径 `id` |
 | 数字人 | 删除人设 | `DELETE /live/v1/avatars/{id}` | 路径 `id` |
-| 实时互动 · 实时会话 | 创建实时会话 | `POST /live/s_avatar/realtime` | `model=vidu-s3` `avatar.persona` + 形象（`avatar.id` 或 `avatar.image_uri`） |
-| 实时互动 · 实时会话 | 查询会话与账单 | `GET /live/v1/lives/{live_id}` | 路径 `live_id` |
-| 实时互动 · 实时会话 | 会话历史 | `GET /live/v1/lives?pager.page=&pager.pagesz=` | — |
-| 实时互动 · 实时会话 | 录播查询 | `GET /live/v1/lives/{live_id}/recording` | 路径 `live_id`（需创建时开录播） |
-| 实时互动 · 流式编辑 | 创建编辑会话 | `POST /live/v1/streams` | `model=vidu-s3` `prompt` |
-| 实时互动 · 流式编辑 | 提示词增强 | `POST /live/v1/streams/recaption` | `live_type=editing` `model` `prompt` |
-| 实时互动 · 知识库 | 库 增 / 列 / 查 / 删 | `POST|GET /live/v1/knowledge-bases`、`GET|DELETE /live/v1/knowledge-bases/{kb_id}` | — |
-| 实时互动 · 知识库 | 文档 增 / 列 / 删 | `POST|GET /live/v1/knowledge-bases/{kb_id}/documents`、`DELETE …/documents/{doc_id}` | `file_uri` |
+| 数字人 · 实时会话 | 创建实时会话 | `POST /live/s_avatar/realtime` | `model=vidu-s3 / vidu-s2 / vidu-s1` `avatar.persona` + 形象（`avatar.id` 或 `avatar.image_uri`） |
+| 数字人 · 实时会话 | 查询会话与账单 | `GET /live/v1/lives/{live_id}` | 路径 `live_id` |
+| 数字人 · 实时会话 | 会话历史 | `GET /live/v1/lives?pager.page=&pager.pagesz=` | — |
+| 数字人 · 实时会话 | 录播查询 | `GET /live/v1/lives/{live_id}/recording` | 路径 `live_id`（需创建时开录播） |
+| 数字人 · 流式编辑 | 创建编辑会话 | `POST /live/v1/streams` | `model=vidu-s3` `prompt` |
+| 数字人 · 流式编辑 | 提示词增强 | `POST /live/v1/streams/recaption` | `live_type=editing` `model` `prompt` |
+| 记忆库 · 知识库 | 库 增 / 列 / 查 / 删 | `POST|GET /live/v1/knowledge-bases`、`GET|DELETE /live/v1/knowledge-bases/{kb_id}` | — |
+| 记忆库 · 知识库 | 文档 增 / 列 / 删 | `POST|GET /live/v1/knowledge-bases/{kb_id}/documents`、`DELETE …/documents/{doc_id}` | `file_uri` |
 | 记忆库 | 记忆 提取 / 搜索 / 列表 / 清空 | `POST /live/v1/memories`、`/search`、`/list`、`DELETE /live/v1/memories?user_id=` | `user_id`（+ `messages` / `query`） |
 | 账户与任务 | 查询任务 | `GET /ent/v2/tasks/{id}/creations` | 路径 `id` |
 | 账户与任务 | 取消任务 | `POST /ent/v2/tasks/{id}/cancel` | 路径 `id` |
@@ -427,7 +432,7 @@ Editing 的差别：创建用 `POST /live/v1/streams`（`model` 必须显式写 
 
 #### 4.5.1 标准版与组件版：怎么选
 
-两版都支持 `vidu-s3`、都按 1 积分/秒计费（余额 < 45 积分不能发起），区别只在「谁负责对话」：
+两版都支持 `vidu-s3` / `vidu-s2` / `vidu-s1`（默认 `vidu-s3`）、都按 1 积分/秒计费（余额 < 45 积分不能发起），区别只在「谁负责对话」：
 
 | | 标准版 `POST /live/s_avatar/realtime` | 组件版 `POST /live/s_avatar/component` |
 | --- | --- | --- |
@@ -461,7 +466,7 @@ Editing 的差别：创建用 `POST /live/v1/streams`（`model` 必须显式写 
 
 | 资产 | 接口 | 说明 |
 | --- | --- | --- |
-| 形象 | `/live/v1/avatars` 增删查 | 侧栏「数字人」下的 4 个人设接口；创建后 `status=success` 才能当 `avatar.id` 用 |
+| 形象 | `/live/v1/avatars` 增删查 | 侧栏「数字人 › 人设管理」聚合页的 4 个 Tab；创建后 `status=success` 才能当 `avatar.id` 用 |
 | 音色 | `POST /live/v1/voices/clone`、`GET /live/v1/voices`、`DELETE /live/v1/voices/{voice}` | 音色与 `voice_model.provider` 绑定，跨供应商用会 400；899 积分/次，前 10 次免费 |
 | 记忆 | `POST /live/v1/memories`、`/search`、`/list`、`DELETE /live/v1/memories?user_id=` | 按 `user_id` 隔离；列表页码**从 1 开始**，和其它资产接口的 `pager.page=0` 不同 |
 | 知识库 | `/live/v1/knowledge-bases` 及其 `documents` 子资源 | 建库与「对话里启用检索」是两步，建会话只校验库存在，空库也能通过 |

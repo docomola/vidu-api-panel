@@ -526,18 +526,26 @@
       pathParams: [{ k: 'id', label: '形象资产 ID', req: true }],
       fields: [],
     },
+    /* 人设管理聚合页：把上面 4 个 /live/v1/avatars 接口收进一个页面，侧栏只留一个入口 */
+    {
+      id: 'avatar-manager', group: '人设管理', name: '人设管理', method: 'GET', path: '/live/v1/avatars', virtual: true,
+      desc: '在一个页面里管理数字人形象资产：列出 / 创建 / 查询 / 删除，底层仍调用 /live/v1/avatars 的四个接口。资产 90 天后自动删除，status=success 才能用于实时会话。',
+      fields: [],
+    },
 
     /* ---------------------------------- S3 实时数字人 ---------------------------------- */
     {
       id: 's3-live-create', group: 'S3 实时', name: '实时会话 · 标准版', method: 'POST', path: '/live/s_avatar/realtime',
       desc: 'S3 标准版实时数字人：服务端建会话，拿到 live.id / client_secret / rtc 后，浏览器再建 WS 与 RTC。创建成功只代表房间建好，WS 初始化与 RTC 入会要分开验证。',
       fields: [
-        { k: 'model', label: '模型', type: 'pills', req: true, def: 'vidu-s3', options: ['vidu-s3'], lead: true },
+        { k: 'model', label: '模型', type: 'pills', req: true, def: 'vidu-s3', options: ['vidu-s3', 'vidu-s2', 'vidu-s1'], lead: true },
         {
           k: 'call_mode', label: '交互方式', type: 'pills', def: 'video', lead: true,
           options: [{ value: 'video', label: '音视频' }, { value: 'audio', label: '纯语音' }],
         },
-        { k: 'resolution', label: '分辨率', type: 'pills', def: '720p', options: ['720p', '1080p', '2k'], lead: true },
+        { k: 'resolution', label: '分辨率', type: 'select', def: '720p', options: ['540p', '720p', '1080p', '2k'], lead: true },
+        { k: '__avatar_pick', label: '从人设列表选择', type: 'avatarPick', uiOnly: true, full: true,
+          hint: '点「加载」拉取账号已有形象，选中后自动填入下面的形象 ID；也可直接手填 ID 或上传图片' },
         { k: 'avatar.id', label: '形象资产 ID', type: 'text', placeholder: '已有形象填 id，如 68a1f…', hint: '与「形象图片」二选一，别同时填' },
         {
           k: 'avatar.image_uri', label: '形象图片', type: 'images', single: true, max: 1, full: true,
@@ -586,7 +594,7 @@
         {
           k: 'knowledge_retrieval.provider', label: '知识来源', type: 'pills', adv: true,
           options: [{ value: 'vidu', label: '平台知识库' }, { value: 'self', label: '自有 HTTP' }],
-          hint: '选平台知识库时填「知识库 ID」即可，库在「知识库」分组维护',
+          hint: '选平台知识库时填「知识库 ID」即可，库在「记忆库 › 知识库」分组维护',
         },
         { k: 'knowledge_retrieval.knowledge_base_id', label: '知识库 ID', type: 'text', adv: true, placeholder: 'provider=vidu 时必填' },
         { k: 'memory_retrieval.enabled', label: '开启记忆检索', type: 'bool', adv: true },
@@ -602,10 +610,12 @@
     },
     {
       id: 's3-component-create', group: 'S3 组件版', name: '实时会话 · 组件版', method: 'POST', path: '/live/s_avatar/component',
-      desc: 'S3 组件版：你负责语音识别、对话生成与语音合成，平台只把回复渲染成数字人画面并经 RTC 推送。先建会话拿 live.id / client_secret，再连 WS 发 conn_init，随后上送裸 PCM 二进制帧 + type=10 回复文本。',
+      desc: '实时数字人组件版：你负责语音识别、对话生成与语音合成，平台只把回复渲染成数字人画面并经 RTC 推送。支持 vidu-s3 / vidu-s2 / vidu-s1，先建会话拿 live.id / client_secret，再连 WS 发 conn_init，随后上送裸 PCM 二进制帧 + type=10 回复文本。',
       fields: [
-        { k: 'model', label: '模型', type: 'pills', req: true, def: 'vidu-s3', options: ['vidu-s3'], lead: true },
-        { k: 'resolution', label: '分辨率', type: 'pills', def: '720p', options: ['720p', '1080p', '2k'], lead: true },
+        { k: 'model', label: '模型', type: 'pills', req: true, def: 'vidu-s3', options: ['vidu-s3', 'vidu-s2', 'vidu-s1'], lead: true },
+        { k: 'resolution', label: '分辨率', type: 'select', def: '720p', options: ['540p', '720p', '1080p', '2k'], lead: true },
+        { k: '__avatar_pick', label: '从人设列表选择', type: 'avatarPick', uiOnly: true, full: true,
+          hint: '点「加载」拉取账号已有形象，选中后自动填入下面的形象 ID；也可直接手填 ID 或上传图片' },
         { k: 'avatar_id', label: '形象资产 ID', type: 'text', placeholder: '已有形象填 id', hint: '与「形象图片」二选一，别同时填' },
         {
           k: 'image_uri', label: '形象图片', type: 'images', single: true, max: 1, full: true,
@@ -870,6 +880,9 @@
     guideTab: 'start',
     navCollapsed: [],
     agent: { synced: false, count: 0, at: 0, error: '', configs: [] },
+    avatarOptions: null,
+    // 人设管理聚合页：tab 切换 / 列表分页 / 表单草稿 / 运行结果
+    avatarMgr: { tab: 'list', page: 0, pagesz: 10, form: { name: '', image_uri: [], id: '' }, busy: false },
   };
   const poll = { timer: null, id: '', count: 0, running: false };
 
@@ -1192,6 +1205,7 @@
     'task-detail': 'search',
     'task-cancel': 'stop',
     credits: 'wallet',
+    'avatar-manager': 'avatar',
     's3-live-create': 'avatar',
     's3-live-get': 'search',
     's3-live-list': 'timeline',
@@ -1241,21 +1255,22 @@
     {
       id: 'human',
       name: '数字人',
-      ids: ['s-avatar', 's-editing', 'lip-sync', 'avatar-asset-create', 'avatar-asset-list', 'avatar-asset-get', 'avatar-asset-del', 's3-live-create', 's3-component-create'],
-    },
-    {
-      id: 'realtime',
-      name: '实时互动',
+      // 创建类入口平铺在顶部；查询/流式按二级分组排在下面
+      // 4 个人设 API 收进「人设管理」聚合页，侧栏只留一个入口
+      ids: ['s3-live-create', 's3-component-create', 's-editing', 'lip-sync', 'avatar-manager'],
       groups: [
         { name: '实时会话', ids: ['s3-live-get', 's3-live-list', 's3-live-recording'] },
         { name: '流式编辑', ids: ['s3-stream-create', 's3-stream-recaption'] },
-        { name: '知识库', ids: ['kb-create', 'kb-list', 'kb-get', 'kb-del', 'kb-doc-add', 'kb-doc-list', 'kb-doc-del'] },
       ],
     },
     {
       id: 'memory',
       name: '记忆库',
+      // 长期记忆平铺；知识库是会话检索用的另一类上下文，按分组收在下面
       ids: ['memory-create', 'memory-search', 'memory-list', 'memory-del'],
+      groups: [
+        { name: '知识库', ids: ['kb-create', 'kb-list', 'kb-get', 'kb-del', 'kb-doc-add', 'kb-doc-list', 'kb-doc-del'] },
+      ],
     },
     {
       id: 'account',
@@ -1264,10 +1279,13 @@
     },
   ];
 
-  /* 把 NAV_TREE 解析成带真实接口对象的章节；接口缺失自动跳过，多余接口自动兜底 */
+  /* 把 NAV_TREE 解析成带真实接口对象的章节；接口缺失自动跳过，多余接口自动兜底。
+     已移除的旧入口放进隐藏集合，避免落到「其他接口」再次出现。 */
+  const HIDDEN_NAV_IDS = new Set(['s-avatar', 'avatar-asset-create', 'avatar-asset-list', 'avatar-asset-get', 'avatar-asset-del']);
+
   function navSections() {
     const byId = new Map(ENDPOINTS.map((ep) => [ep.id, ep]));
-    const used = new Set();
+    const used = new Set(HIDDEN_NAV_IDS);
     const resolve = (ids) => (ids || []).map((id) => byId.get(id)).filter(Boolean);
     const sections = NAV_TREE.map((sec) => {
       const items = resolve(sec.ids);
@@ -1332,20 +1350,23 @@
       || sec.groups.some((g) => g.items.some((ep) => ep.id === state.endpointId)));
     if (activeSec && !keepManual) collapsed.delete(activeSec.id);
 
-    $('#endpointCount').textContent = ENDPOINTS.length + ' 个接口';
+    $('#endpointCount').textContent = ENDPOINTS.filter((ep) => !ep.virtual).length + ' 个接口';
     $('#endpointNav').innerHTML = sections.map((sec) => {
       const isOpen = !collapsed.has(sec.id);
-      // 有子分组就分两层展示；只有一类接口时直接平铺，避免出现「视频 › 视频」这种重复层级
-      const body = sec.groups.length
-        ? sec.groups.map((g) => `
+      // 平铺项照常直出；有子分组的再按二级菜单展示，两者可共存
+      // （数字人栏目：实时会话/编辑平铺在顶部，人设管理作为二级分组收拢）
+      const flatHtml = sec.items.length
+        ? `<div class="nav-flat">${sec.items.map(navItemHtml).join('')}</div>`
+        : '';
+      const groupHtml = sec.groups.map((g) => `
             <div class="nav-group">
               <div class="nav-group-head">
                 <span class="nav-g-name">${esc(g.name)}</span>
                 <span class="nav-g-count">${g.items.length}</span>
               </div>
               ${g.items.map(navItemHtml).join('')}
-            </div>`).join('')
-        : `<div class="nav-flat">${sec.items.map(navItemHtml).join('')}</div>`;
+            </div>`).join('');
+      const body = flatHtml + groupHtml;
       return `
       <div class="nav-sec ${isOpen ? '' : 'collapsed'}" data-sec="${esc(sec.id)}">
         <button class="nav-sec-head" data-sec-toggle="${esc(sec.id)}" type="button" aria-expanded="${isOpen ? 'true' : 'false'}">
@@ -1444,6 +1465,66 @@
     return select + customInput + (info ? `<span class="field-hint">${esc(info)}</span>` : '');
   }
 
+  /* 人设列表快速选择：从账号已创建的形象里挑一个，自动填入当前接口的形象 ID */
+  function avatarPickHtml(f, d) {
+    const list = Array.isArray(state.avatarOptions) ? state.avatarOptions : [];
+    const opts = list.map((a) => {
+      const id = String(a.id || '');
+      const name = String(a.name || id.slice(0, 8));
+      const status = String(a.status || '');
+      return `<option value="${esc(id)}">${esc(name)}${status && status !== 'success' ? ` · ${esc(status)}` : ''}</option>`;
+    }).join('');
+    const loading = state.avatarOptions === null;
+    const target = state.endpointId === 's3-component-create' ? 'avatar_id' : 'avatar.id';
+    return `<div class="avatar-pick" data-avatar-pick="${esc(target)}">
+      <select data-avatar-select ${list.length ? '' : 'disabled'}>
+        <option value="">${loading ? '加载中…' : (list.length ? '选择已有形象…' : '暂无形象，可先去「创建人设」')}</option>
+        ${opts}
+      </select>
+      <button class="mini-btn" type="button" data-avatar-load ${loading ? 'disabled' : ''}>${loading ? '加载中' : '加载列表'}</button>
+    </div>`;
+  }
+
+  async function loadAvatarOptions(force = false) {
+    if (state.avatarOptions !== null && !force) return;
+    const cfg = activeConfig();
+    if (!cfg || !cfg.apiKey) {
+      state.avatarOptions = [];
+      renderForm();
+      toast('请先配置 API Key，才能加载人设列表', 'warn');
+      return;
+    }
+    state.avatarOptions = null;
+    renderForm();
+    try {
+      const base = ((cfg.baseUrl) || DEFAULT_BASE).replace(/\/+$/, '');
+      const headers = { 'Content-Type': 'application/json', Accept: 'application/json' };
+      const authType = cfg.auth || 'Token';
+      if (authType !== 'none') headers.Authorization = (authType === 'Bearer' ? 'Bearer ' : 'Token ') + cfg.apiKey;
+      const data = await proxyFetch({
+        url: `${base}/live/v1/avatars?pager.page=0&pager.pagesz=100`,
+        method: 'GET',
+        headers,
+      });
+      let json = null;
+      try { json = data.body ? JSON.parse(data.body) : null; } catch (e) { json = null; }
+      const raw = Array.isArray(json) ? json
+        : (json && Array.isArray(json.avatars) ? json.avatars
+          : (json && Array.isArray(json.data) ? json.data : (json && json.data && Array.isArray(json.data.list) ? json.data.list : [])));
+      state.avatarOptions = raw.map((a) => ({
+        id: String(a.id || a.avatar_id || ''),
+        name: String(a.name || a.avatar_name || ''),
+        status: String(a.status || ''),
+      })).filter((a) => a.id);
+      renderForm();
+      toast(`已加载 ${state.avatarOptions.length} 个人设`, 'ok');
+    } catch (e) {
+      state.avatarOptions = [];
+      renderForm();
+      toast('人设列表加载失败：' + e.message, 'err');
+    }
+  }
+
   function renderField(f, d) {
     const v = d[f.k];
     const cls = 'field' + (f.full || f.type === 'textarea' || f.type === 'images' || f.type === 'json' || f.type === 'jsonstr' || f.type === 'audio' ? ' full' : '');
@@ -1483,32 +1564,31 @@
         control = `<input type="text" data-k="${f.k}" value="${esc(v)}" list="dl-${f.k}" placeholder="${esc(f.placeholder || '选择或输入')}" />
           <datalist id="dl-${f.k}">${(f.options || []).map((o) => `<option value="${esc(o)}"></option>`).join('')}</datalist>`;
         break;
-      case 'pills': {
-        const opts = selectOptions(f);
-        const cur = v === undefined || v === null ? '' : String(v);
+      case 'pills':
+      case 'chips': {
+        const opts = f.type === 'chips' ? (f.options || []).map((o) => ({ value: o, label: o })) : selectOptions(f);
+        const cur = f.type === 'chips'
+          ? (Array.isArray(v) ? (v[0] || '') : (v || ''))
+          : (v === undefined || v === null ? '' : String(v));
         const allowEmpty = !f.req && !f.def;
-        control = `<div class="pills" data-pills="${f.k}">
-          ${allowEmpty ? `<button type="button" class="pill ${cur === '' ? 'on' : ''}" data-v="">不传</button>` : ''}
-          ${opts.map((o) => `<button type="button" class="pill ${cur === String(o.value) ? 'on' : ''}" data-v="${esc(o.value)}">${esc(o.label)}</button>`).join('')}
-        </div>`;
+        control = `<select data-k="${f.k}" title="${esc(f.hint || '')}">
+          ${allowEmpty ? `<option value="" ${cur === '' ? 'selected' : ''}>不传</option>` : ''}
+          ${opts.map((o) => `<option value="${esc(o.value)}" ${cur === String(o.value) ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
+        </select>`;
         break;
       }
       case 'bool': {
         const cur = v === true || v === 'true' ? 'true' : v === false || v === 'false' ? 'false' : '';
-        control = `<div class="tri" data-tri="${f.k}">
-          ${f.req ? '' : `<button type="button" data-v="" class="${cur === '' ? 'on' : ''}">不传</button>`}
-          <button type="button" data-v="true" class="${cur === 'true' ? 'on' : ''}">true</button>
-          <button type="button" data-v="false" class="${cur === 'false' ? 'on' : ''}">false</button>
-        </div>`;
+        control = `<select data-k="${f.k}">
+          ${f.req ? '' : `<option value="" ${cur === '' ? 'selected' : ''}>不传</option>`}
+          <option value="true" ${cur === 'true' ? 'selected' : ''}>true</option>
+          <option value="false" ${cur === 'false' ? 'selected' : ''}>false</option>
+        </select>`;
         break;
       }
-      case 'chips': {
-        const arr = Array.isArray(v) ? v : [];
-        control = `<div class="chips" data-chips="${f.k}">
-          ${(f.options || []).map((o) => `<button type="button" class="chip ${arr.includes(o) ? 'on' : ''}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}
-        </div>`;
+      case 'avatarPick':
+        control = avatarPickHtml(f, d);
         break;
-      }
       case 'images':
         control = imagesHtml(f, d);
         break;
@@ -1597,54 +1677,419 @@
     </div>`;
   }
 
-  /* 数字人实时会话接入指南：标准版 / 组件版是两条不同的链路，放在表单顶部避免混淆 */
-  function avatarGuideHtml(ep) {
+  /* 数字人实时会话预览台：左侧形象画面 + 右侧对话，参数跟随表单草稿实时联动 */
+  const LIVE_PREVIEW_TABS = ['对话', '朗读', '动作', '纯对话'];
+  const LIVE_PREVIEW_PLACEHOLDERS = {
+    '对话': '输入你想说的话…',
+    '朗读': '输入要朗读的文字…',
+    '动作': '输入动作指令，如：挥手、微笑…',
+    '纯对话': '输入你想说的话…',
+  };
+
+  function livePreviewState() {
+    if (!state.livePreview) state.livePreview = {};
+    if (!state.livePreview[state.endpointId]) {
+      state.livePreview[state.endpointId] = { connected: false, tab: '对话', messages: [], text: '', ratio: '9:16' };
+    }
+    if (!state.livePreview[state.endpointId].ratio) state.livePreview[state.endpointId].ratio = '9:16';
+    return state.livePreview[state.endpointId];
+  }
+
+  function livePreviewHtml(ep) {
     if (ep.id !== 's3-live-create' && ep.id !== 's3-component-create') return '';
     const component = ep.id === 's3-component-create';
-    const steps = component ? [
-      ['创建会话', '<code>POST /live/s_avatar/component</code> → 保存 <code>live.id</code>、顶层 <code>client_secret</code>、<code>managed_rtc</code> 或 <code>customer_rtc</code>'],
-      ['建立控制连接', '<code>wss://{host}/live/v1/external-lives/{live_id}/stream?conn_id=…&amp;client_secret=…</code> → 首帧 <code>type=1 conn_init</code>，等 <code>type=2</code> 且 <code>success=true</code>'],
-      ['上送回复', '你的 ASR / LLM / TTS 链路生成回复：裸 <code>PCM s16le 24kHz mono</code> 二进制帧（20ms=960B），同时发 <code>type=10 text_msg</code> 回复文本'],
-      ['接收画面与结束', '按 <code>managed_rtc.provider</code> 用对应 SDK 入会订阅数字人；结束发 <code>type=5</code>，再查 <code>GET /live/v1/lives/{id}</code> 直到 <code>status=ended</code>'],
-    ] : [
-      ['创建会话', '<code>POST /live/s_avatar/realtime</code> → 保存 <code>live.id</code>、顶层 <code>client_secret</code>、<code>rtc</code>'],
-      ['建立控制连接', '<code>wss://{host}/live/ws/live/connect?live_id=…&amp;conn_id=…&amp;client_secret=…</code> → 首帧 <code>type=1 conn_init</code>，等 <code>type=2</code> 且 <code>success=true</code>'],
-      ['接入 RTC 并对话', '按 <code>rtc.provider</code> 选 SDK，用 <code>rtc</code> 入会发布麦克风、订阅数字人；文本用 <code>type=99 text_msg</code>，指定播报 <code>type=100</code>，打断 <code>type=7</code>'],
-      ['结束会话', '发 <code>type=5 call_hangup</code>，再查 <code>GET /live/v1/lives/{id}</code> 直到 <code>status=ended</code>；开录播时查 <code>/recording</code>'],
-    ];
-    const split = component
-      ? '组件版：<strong>你负责语音识别、对话生成和语音合成</strong>，平台只把回复音频渲染成数字人画面。音视频流仍走 RTC，WS 只走文本 / PCM / 控制。'
-      : '标准版：<strong>Vidu 负责语音识别、对话生成和语音合成</strong>，你只需要接 WS 控制信令和 RTC 音视频流，不用自己生成回复。';
-    const warn = component
-      ? '不要把 MP3 / WAV 文件或 base64 当 PCM 发；单帧 ≤16MiB。<code>live.status=waiting</code> 只代表创建成功，不是初始化成功。<code>rtmp_urls</code> 仅支持托管 artc。'
-      : '<code>client_secret</code>（WS 鉴权）与 <code>rtc.token</code>（入会凭证）不能互换。<code>conn_init_ack.success=true</code> 只说明控制链路 ready，不等于音视频已通；NOT_READY 可每隔 2–3 秒重发，总等待上限 60 秒。';
-    const other = component ? 's3-live-create' : 's3-component-create';
-    return `<div class="av-guide" data-av-mode="${component ? 'component' : 'standard'}">
-      <div class="av-guide-head">
-        <div class="av-guide-title"><span class="av-guide-tag">接入方式</span><strong>${component ? '组件版' : '标准版'}</strong></div>
-        <div class="av-guide-tabs" role="tablist" aria-label="数字人接入方式">
-          <button type="button" data-av-switch="s3-live-create" aria-selected="${component ? 'false' : 'true'}" class="${component ? '' : 'active'}">标准版</button>
-          <button type="button" data-av-switch="s3-component-create" aria-selected="${component ? 'true' : 'false'}" class="${component ? 'active' : ''}">组件版</button>
+    const d = draftOf(ep.id);
+    const s = livePreviewState();
+    const model = d.model || 'vidu-s3';
+    const resolution = d.resolution || '720p';
+    const voice = component ? 'Tina' : (d['avatar.voice'] || 'Tina');
+    const imageKey = component ? 'image_uri' : 'avatar.image_uri';
+    const avatarArr = Array.isArray(d[imageKey]) ? d[imageKey] : [];
+    const avatarUrl = avatarArr.find((u) => /^(data:|https?:)/i.test(u || '')) || '';
+
+    const msgHtml = s.messages.length
+      ? s.messages.map((m) => `<div class="lp-msg ${m.role === 'me' ? 'me' : 'ai'}"><span class="lp-who">${m.role === 'me' ? '我' : '数字人'}</span><div class="lp-bubble">${esc(m.text)}</div></div>`).join('')
+      : `<div class="lp-empty">${s.connected ? '开始聊天吧，输入一句话试试' : '开始通话后即可发送'}</div>`;
+
+    return `<div class="live-preview" data-live-preview>
+      <div class="lp-head">
+        <div class="lp-title"><span class="lp-badge">实时预览</span><strong>${component ? '组件版' : '标准版'}</strong></div>
+        <div class="lp-ratio" role="group" aria-label="画面比例">
+          <button type="button" data-lp-ratio="9:16" class="${s.ratio === '9:16' ? 'active' : ''}">9:16</button>
+          <button type="button" data-lp-ratio="16:9" class="${s.ratio === '16:9' ? 'active' : ''}">16:9</button>
         </div>
       </div>
-      <p class="av-guide-split">${split}</p>
-      <div class="av-guide-steps">${steps.map(([t, d], i) => `<div class="av-step"><span class="av-step-n">${i + 1}</span><div><strong>${esc(t)}</strong><div>${d}</div></div></div>`).join('')}</div>
-      <div class="av-guide-warn">${warn}</div>
-      <div class="av-guide-foot">
-        <span>两边都是 1 积分 / 秒，余额低于 45 积分不能发起；以服务端账单为准。</span>
-        <button class="mini-btn" type="button" data-av-switch="${other}">切到${component ? '标准版' : '组件版'} →</button>
+      <div class="lp-grid">
+        <div class="lp-stage">
+          <div class="lp-screen ratio-${s.ratio === '16:9' ? 'wide' : 'tall'} ${s.camera === false ? 'off' : ''}">
+            ${avatarUrl ? `<img src="${esc(avatarUrl)}" alt="数字人形象" />` : `<div class="lp-ph"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>形象预览</span></div>`}
+            ${s.camera === false ? '<div class="lp-off">画面已关闭</div>' : ''}
+            <span class="lp-state ${s.connected ? 'on' : ''}">${s.connected ? '通话中' : '待连接'}</span>
+            <button class="lp-full" type="button" data-lp-act="fullscreen" title="全屏查看" aria-label="全屏查看">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
+            </button>
+          </div>
+          <div class="lp-name">${esc(voice)} <button class="lp-role" type="button" data-lp-act="role">更换角色</button></div>
+          <div class="lp-tags"><span>${esc(model)}</span><span>${esc(resolution)}</span><span>${esc(voice)}</span></div>
+          <div class="lp-ctl">
+            <button class="lp-btn" type="button" data-lp-act="camera">${s.camera === false ? '开启画面' : '关闭画面'}</button>
+            <button class="lp-btn primary" type="button" data-lp-act="call">${s.connected ? '结束通话' : '开始通话'}</button>
+          </div>
+        </div>
+        <div class="lp-chat">
+          <div class="lp-chat-head"><span>对话</span><span class="lp-count">${s.messages.length}</span></div>
+          <div class="lp-msgs" data-lp-msgs>${msgHtml}</div>
+          <div class="lp-tabs" role="tablist" aria-label="对话模式">
+            ${LIVE_PREVIEW_TABS.map((t) => `<button type="button" role="tab" aria-selected="${s.tab === t}" class="${s.tab === t ? 'active' : ''}" data-lp-tab="${t}">${t}</button>`).join('')}
+          </div>
+          <div class="lp-compose">
+            <textarea data-lp-text rows="2" placeholder="${s.connected ? LIVE_PREVIEW_PLACEHOLDERS[s.tab] : '开始通话后即可发送'}" ${s.connected ? '' : 'disabled'}>${esc(s.text)}</textarea>
+            <button class="lp-send" type="button" data-lp-act="send" ${s.connected && s.text.trim() ? '' : 'disabled'} aria-label="发送">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+            </button>
+          </div>
+          <div class="lp-hint">${s.connected ? 'Enter 发送 · Shift+Enter 换行' : '先点「开始通话」，这里才能输入'}</div>
+        </div>
+      </div>
+      <div class="lp-foot">按上方参数联动 · 本地模拟不消耗积分</div>
+    </div>`;
+  }
+
+  function refreshLivePreview() {
+    const host = $('#livePreviewHost');
+    if (!host) return;
+    const ep = currentEndpoint();
+    if (!ep || (ep.id !== 's3-live-create' && ep.id !== 's3-component-create')) return;
+    host.innerHTML = livePreviewHtml(ep);
+    const msgs = $('[data-lp-msgs]', host);
+    if (msgs) msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function livePreviewSend() {
+    const s = livePreviewState();
+    const text = (s.text || '').trim();
+    if (!s.connected || !text) return;
+    s.messages.push({ role: 'me', text });
+    s.text = '';
+    refreshLivePreview();
+    setTimeout(() => {
+      const cur = state.livePreview[state.endpointId];
+      if (!cur || !cur.connected) return;
+      cur.messages.push({ role: 'ai', text: `（本地模拟）已收到：${text.slice(0, 40)}${text.length > 40 ? '…' : ''}` });
+      refreshLivePreview();
+    }, 600);
+  }
+
+  /* ============================ 人设管理聚合页 ============================
+     一个页面里完成人设的列表 / 创建 / 查询 / 删除，底层仍走 4 个真实接口，
+     复用 proxyFetch + 响应/历史渲染，不额外消耗积分（读接口免费）。 */
+  const AM_TABS = [
+    { id: 'list', name: '人设列表', method: 'GET', path: '/live/v1/avatars' },
+    { id: 'create', name: '创建人设', method: 'POST', path: '/live/v1/avatars' },
+    { id: 'query', name: '查询人设', method: 'GET', path: '/live/v1/avatars/{id}' },
+    { id: 'del', name: '删除人设', method: 'DELETE', path: '/live/v1/avatars/{id}' },
+  ];
+
+  function amState() {
+    return state.avatarMgr;
+  }
+
+  function avatarManagerHtml() {
+    const s = amState();
+    const tabs = AM_TABS.map((t) => `
+      <button class="am-tab ${s.tab === t.id ? 'active' : ''}" type="button" data-am-tab="${t.id}">
+        <span class="am-tab-name">${esc(t.name)}</span>
+        <span class="am-tab-m ${t.method.toLowerCase()}">${t.method}</span>
+      </button>`).join('');
+    let body = '';
+    if (s.tab === 'list') body = amListHtml();
+    else if (s.tab === 'create') body = amCreateHtml();
+    else if (s.tab === 'query') body = amDetailHtml(false);
+    else if (s.tab === 'del') body = amDetailHtml(true);
+    return `<div class="am-page">
+      <div class="am-tabs" role="tablist" aria-label="人设管理">${tabs}</div>
+      <div class="am-panel">${body}</div>
+      <div class="am-foot">
+        <span>人设资产 90 天后自动删除；创建后 <code>status=success</code> 才能用于实时会话</span>
+      </div>
+    </div>`;
+  }
+
+  function amListHtml() {
+    const s = amState();
+    const list = s.list || [];
+    const loading = s.listLoading;
+    const head = `<div class="am-bar">
+      <div class="am-bar-left">
+        <strong>已创建的人设</strong>
+        <span class="am-count">${list.length} 项</span>
+      </div>
+      <div class="am-bar-right">
+        <label class="am-pg">页码 <input type="number" data-am-page min="0" value="${Number(s.page) || 0}" /></label>
+        <label class="am-pg">每页 <input type="number" data-am-pagesz min="1" max="100" value="${Number(s.pagesz) || 10}" /></label>
+        <button class="mini-btn" type="button" data-am="list">${loading ? '加载中…' : '刷新列表'}</button>
+        <button class="mini-btn accent" type="button" data-am-tab="create">+ 新建人设</button>
+      </div>
+    </div>`;
+    if (loading) return head + `<div class="am-empty">正在加载人设列表…</div>`;
+    if (s.listLoaded && !list.length) {
+      return head + `<div class="am-empty">
+        <strong>还没有人设</strong>
+        <span>点「新建人设」上传一张形象图，创建后即可在实时会话里复用它的 ID。</span>
+        <button class="primary-btn sm" type="button" data-am-tab="create">去创建人设</button>
+      </div>`;
+    }
+    if (!s.listLoaded) return head + `<div class="am-empty">点「刷新列表」加载账号下已创建的人设</div>`;
+    const cards = list.map((a) => {
+      const img = a.image_uri || a.image || a.cover || '';
+      const status = String(a.status || '');
+      const statusOk = /success|11|success/i.test(status);
+      const statusText = statusOk ? '可用' : (/fail|failed|12/i.test(status) ? '失败' : '处理中');
+      return `<div class="am-card">
+        <div class="am-card-img">${/^(data:|https?:)/i.test(img)
+          ? `<img src="${esc(img)}" alt="" onerror="this.replaceWith(document.createTextNode('…'))" />`
+          : `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`}
+          <span class="am-status ${statusOk ? 'ok' : 'wait'}">${statusText}</span>
+        </div>
+        <div class="am-card-body">
+          <div class="am-card-name" title="${esc(a.name || '')}">${esc(a.name || '未命名人设')}</div>
+          <div class="am-card-id" title="${esc(a.id)}">${esc(a.id)}</div>
+          <div class="am-card-acts">
+            <button class="mini-btn" type="button" data-am-query="${esc(a.id)}">查询</button>
+            <button class="mini-btn" type="button" data-am-copy="${esc(a.id)}" title="复制 ID">复制 ID</button>
+            <button class="mini-btn danger" type="button" data-am-del="${esc(a.id)}">删除</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+    return head + `<div class="am-grid">${cards}</div>`;
+  }
+
+  function amCreateHtml() {
+    const s = amState();
+    const f = s.form;
+    const arr = Array.isArray(f.image_uri) ? f.image_uri : [];
+    return `<div class="am-form">
+      <div class="am-form-title">创建新人设 <span class="am-form-sub">上传形象图，生成一个可复用的数字人 ID</span></div>
+      <div class="field full">
+        <span class="field-label">形象图片 <i>*</i></span>
+        <div class="img-list" data-am-imgs>
+          ${arr.map((url, i) => `<div class="img-row" data-idx="${i}">
+            <div class="thumb">${/^(data:|https?:)/i.test(url) ? `<img src="${esc(url)}" alt="" onerror="this.replaceWith(document.createTextNode('…'))" />` : '空'}</div>
+            <input type="text" data-am-img="${i}" value="${esc(url)}" placeholder="图片 URL 或 data:image/...;base64,..." spellcheck="false" />
+            <div class="img-tools">
+              <button class="mini-btn" type="button" data-am-upload="${i}">本地</button>
+              <button class="icon-btn sm danger" type="button" data-am-rmimg="${i}" title="移除">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>
+              </button>
+            </div>
+          </div>`).join('')}
+          ${arr.length ? '' : `<button class="drop-zone" type="button" data-am-pickimg>
+            <svg class="dz-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4m0 0 4 4m-4-4-4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span class="dz-main">添加形象图片</span>
+            <span class="dz-sub">单人全身或半身图 · PNG/JPG/WEBP · ≤50MB</span>
+            <span class="dz-alt" data-am-addimg>或填 URL</span>
+          </button>`}
+        </div>
+      </div>
+      <div class="field full">
+        <span class="field-label">展示名 <span class="am-optional">可留空</span></span>
+        <input type="text" data-am-name value="${esc(f.name || '')}" placeholder="仅用于自己区分" maxlength="60" />
+      </div>
+      <div class="am-form-acts">
+        <button class="primary-btn sm" type="button" data-am="create" ${s.busy ? 'disabled' : ''}>${s.busy ? '创建中…' : '创建人设'}</button>
+        <span class="am-form-hint">底层：<code>POST /live/v1/avatars</code> · 创建后状态为 <code>processing</code>，稍后刷新列表确认可用</span>
+      </div>
+    </div>`;
+  }
+
+  function amDetailHtml(isDelete) {
+    const s = amState();
+    const id = s.form.id || '';
+    return `<div class="am-form">
+      <div class="am-form-title">${isDelete ? '删除人设' : '查询人设'} <span class="am-form-sub">${isDelete ? '删除后无法恢复，资产 ID 也不再可用于实时会话' : '按形象资产 ID 查看生成状态与详情'}</span></div>
+      <div class="field full">
+        <span class="field-label">形象资产 ID <i>*</i></span>
+        <div class="input-with-action">
+          <input type="text" data-am-id value="${esc(id)}" placeholder="从列表复制，或手动填写，如 68a1f…" spellcheck="false" />
+          <button class="mini-btn" type="button" data-am-tab="list">从列表选</button>
+        </div>
+      </div>
+      <div class="am-form-acts">
+        <button class="${isDelete ? 'danger-btn' : 'primary-btn'} sm" type="button" data-am="${isDelete ? 'delete' : 'query'}" ${s.busy ? 'disabled' : ''}>${s.busy ? '处理中…' : (isDelete ? '删除人设' : '查询人设')}</button>
+        <span class="am-form-hint">底层：<code>${isDelete ? 'DELETE' : 'GET'} /live/v1/avatars/{id}</code> · 响应会显示在下方结果区</span>
+      </div>
+    </div>`;
+  }
+
+  function refreshAvatarManager() {
+    const host = $('#avatarManagerHost');
+    if (host) host.innerHTML = avatarManagerHtml();
+  }
+
+  /* 复用主流程的请求/响应/历史：用真实的 avatar-asset-* 端点定义组装请求 */
+  async function avatarMgrRequest(kind, params = {}) {
+    const cfg = activeConfig();
+    if (!cfg || !cfg.apiKey) { toast('请先配置 API Key', 'err'); openConfigDialog(); return; }
+    const epId = { list: 'avatar-asset-list', create: 'avatar-asset-create', query: 'avatar-asset-get', delete: 'avatar-asset-del' }[kind];
+    const ep = ENDPOINTS.find((e) => e.id === epId);
+    const draft = Object.assign({}, params);
+    state.drafts[epId] = draft;
+    const req = buildRequest(ep, cfg);
+    if (req.missing.length) { toast('请先补充：' + req.missing.join('、'), 'err'); return; }
+    const s = amState();
+    s.busy = true;
+    refreshAvatarManager();
+    const startedAt = Date.now();
+    try {
+      const data = await proxyFetch(req);
+      const raw = data.body || '';
+      let json = null;
+      try { json = raw ? JSON.parse(raw) : null; } catch (e) { json = null; }
+      state.response = {
+        at: Date.now(), endpointId: ep.id, endpointName: ep.name, method: ep.method, path: req.path,
+        status: data.status || 0, statusText: data.statusText || '',
+        ok: !!data.ok && data.status >= 200 && data.status < 300,
+        headers: data.headers || {}, raw, json, elapsedMs: data.elapsedMs || Date.now() - startedAt,
+        error: data.error || '', request: req,
+      };
+      pushHistory(state.response);
+      switchTab('resp');
+      renderResponse();
+      scrollToResult();
+      if (state.response.ok) toast(`${ep.name} · 成功`, 'ok');
+      else toast(describeFailure(state.response), 'err');
+      return { ok: state.response.ok, json };
+    } catch (e) {
+      const msg = /Failed to fetch|NetworkError/i.test(String(e.message))
+        ? '无法访问本地代理服务，请确认已运行 python server.py。' : String(e.message || e);
+      state.response = {
+        at: Date.now(), endpointId: ep.id, endpointName: ep.name, method: ep.method, path: req.path,
+        status: 0, statusText: 'Proxy Error', ok: false, headers: {}, raw: '', json: null,
+        elapsedMs: Date.now() - startedAt, error: msg, request: req,
+      };
+      switchTab('resp');
+      renderResponse();
+      toast('请求失败', 'err');
+      return { ok: false, json: null };
+    } finally {
+      s.busy = false;
+      refreshAvatarManager();
+    }
+  }
+
+  async function amDoList() {
+    const s = amState();
+    s.listLoading = true;
+    refreshAvatarManager();
+    const r = await avatarMgrRequest('list', {
+      'pager.page': s.page, 'pager.pagesz': s.pagesz,
+    });
+    s.listLoading = false;
+    if (r && r.ok && r.json) {
+      const raw = Array.isArray(r.json) ? r.json
+        : (Array.isArray(r.json.avatars) ? r.json.avatars
+          : (Array.isArray(r.json.data) ? r.json.data : (r.json.data && Array.isArray(r.json.data.list) ? r.json.data.list : [])));
+      s.list = raw.map((a) => ({
+        id: String(a.id || a.avatar_id || ''),
+        name: String(a.name || a.avatar_name || ''),
+        status: String(a.status || ''),
+        image_uri: a.image_uri || a.image || a.cover || '',
+      })).filter((a) => a.id);
+      s.listLoaded = true;
+    } else if (r && r.ok) { s.list = []; s.listLoaded = true; }
+    refreshAvatarManager();
+  }
+
+  async function amDoCreate() {
+    const s = amState();
+    const arr = (Array.isArray(s.form.image_uri) ? s.form.image_uri : []).map((x) => String(x).trim()).filter(Boolean);
+    if (!arr.length) { toast('请先添加形象图片', 'err'); return; }
+    const r = await avatarMgrRequest('create', { image_uri: arr[0], name: s.form.name || '' });
+    if (r && r.ok) {
+      s.form.name = '';
+      s.form.image_uri = [];
+      s.tab = 'list';
+      refreshAvatarManager();
+      await amDoList();
+    }
+  }
+
+  function amGoQuery(id) {
+    const s = amState();
+    s.form.id = id || '';
+    s.tab = 'query';
+    refreshAvatarManager();
+  }
+
+  function amGoDel(id) {
+    const s = amState();
+    s.form.id = id || '';
+    s.tab = 'del';
+    refreshAvatarManager();
+  }
+
+  async function amDoQuery() {
+    const s = amState();
+    const id = String(s.form.id || '').trim();
+    if (!id) { toast('请填写形象资产 ID', 'err'); return; }
+    await avatarMgrRequest('query', { id });
+  }
+
+  async function amDoDelete() {
+    const s = amState();
+    const id = String(s.form.id || '').trim();
+    if (!id) { toast('请填写形象资产 ID', 'err'); return; }
+    const ok = await confirmDialog('删除人设', `确定删除人设 ${id} 吗？删除后无法恢复，资产 ID 也不再可用于实时会话。`, '删除人设');
+    if (!ok) return;
+    const r = await avatarMgrRequest('delete', { id });
+    if (r && r.ok) {
+      s.form.id = '';
+      s.listLoaded = false;
+      refreshAvatarManager();
+    }
+  }
+
+  /* 知识库使用流程条：建库和「会话里启用检索」是两步，不点开会话就等于白建库 */
+  function kbFlowHtml(ep) {
+    if (!/^kb-/.test(ep.id)) return '';
+    const steps = [
+      ['新建知识库', '拿到 <code>kb_id</code>，每账号最多 100 个库'],
+      ['添加文档', '<code>file_uri</code> 填平台能下载的 URL，入库成功即可被检索'],
+      ['会话开启检索', '建实时会话 → 高级参数 → 「开启知识检索」选平台知识库，填 <code>kb_id</code>'],
+      ['对话自动召回', '用户提问命中库内内容时作为上下文，回答才带得上你的资料'],
+    ];
+    return `<div class="kb-flow">
+      <div class="kb-flow-head">
+        <span class="kb-flow-tag">怎么用</span>
+        <span class="kb-flow-note">建库只是第一步，还得在会话里启用检索才会生效</span>
+      </div>
+      <div class="kb-flow-steps">
+        ${steps.map(([t, d], i) => `<div class="kb-step"><span class="kb-step-n">${i + 1}</span><div><strong>${esc(t)}</strong><div>${d}</div></div></div>`).join('')}
+      </div>
+      <div class="kb-flow-foot">
+        <span>空库也能建会话成功，只是检索不到内容；删库后引用它的会话创建会返回 404。</span>
+        <button class="mini-btn" type="button" data-goto-ep="s3-live-create">去建会话 →</button>
       </div>
     </div>`;
   }
 
   function renderForm() {
     const ep = currentEndpoint();
+    if (ep.id === 'avatar-manager') {
+      $('#paramForm').innerHTML = `<div id="avatarManagerHost">${avatarManagerHtml()}</div>`;
+      $('#fieldHint').textContent = '4 个人设接口已整合到一个页面';
+      $('#composer').classList.add('am-mode');
+      renderEndpointHead(ep);
+      return;
+    }
+    $('#composer').classList.remove('am-mode');
     ensureDefaults(ep);
     const d = draftOf(ep.id);
     const visible = (ep.fields || []).concat([PATH_FIELD]).filter((f) => fieldVisible(f, d));
     const pathParams = ep.pathParams || [];
 
-    const blocks = [avatarGuideHtml(ep)];
+    const blocks = [kbFlowHtml(ep), `<div id="livePreviewHost">${livePreviewHtml(ep)}</div>`];
 
     if (pathParams.length) {
       blocks.push(`<div class="param-grid no-border">${pathParams.map((p) => `
@@ -2618,6 +3063,7 @@
       setSideDrawer(false); // 手机端选完就收起抽屉
       const mainEl = document.querySelector('.main');
       if (mainEl) mainEl.scrollTop = 0; // 换接口后回到卡片顶部
+      if (state.endpointId === 's3-live-create' || state.endpointId === 's3-component-create') loadAvatarOptions();
     });
 
     // 移动端抽屉
@@ -2837,6 +3283,21 @@
     const form = $('#paramForm');
     form.addEventListener('input', (e) => {
       const el = e.target;
+      if (currentEndpoint().id === 'avatar-manager') {
+        const s = amState();
+        if ('amPage' in el.dataset) { s.page = el.value; return; }
+        if ('amPagesz' in el.dataset) { s.pagesz = el.value; return; }
+        if ('amName' in el.dataset) { s.form.name = el.value; return; }
+        if ('amId' in el.dataset) { s.form.id = el.value; return; }
+        if ('amImg' in el.dataset) { s.form.image_uri[Number(el.dataset.amImg)] = el.value; return; }
+        return;
+      }
+      if ('lpText' in el.dataset) {
+        livePreviewState().text = el.value;
+        const send = $('[data-lp-act="send"]');
+        if (send) send.disabled = !livePreviewState().connected || !el.value.trim();
+        return;
+      }
       if (el.dataset.k) {
         draftOf(state.endpointId)[el.dataset.k] = el.value;
         const wrap = el.closest('.prompt-area, .ta-wrap');
@@ -2859,8 +3320,29 @@
         scheduleReqPreview();
       }
     });
+    form.addEventListener('keydown', (e) => {
+      if (!('lpText' in e.target.dataset)) return;
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        livePreviewSend();
+      }
+    });
     form.addEventListener('change', (e) => {
       const el = e.target;
+      if (el.hasAttribute('data-avatar-select')) {
+        const id = el.value;
+        if (!id) return;
+        const target = el.closest('[data-avatar-pick]').dataset.avatarPick;
+        draftOf(state.endpointId)[target] = id;
+        // 选了已有形象就清掉图片，避免二选一冲突
+        const imageKey = state.endpointId === 's3-component-create' ? 'image_uri' : 'avatar.image_uri';
+        draftOf(state.endpointId)[imageKey] = [];
+        scheduleDraftSave();
+        renderForm();
+        renderRequestTab();
+        toast('已填入形象 ID，预览与请求会同步更新', 'ok');
+        return;
+      }
       if (!el.dataset.k) return;
       const d = draftOf(state.endpointId);
       if (el.dataset.model === '1' && el.value === '__custom__') {
@@ -2902,6 +3384,16 @@
       const files = Array.from((e.dataTransfer && e.dataTransfer.files) || [])
         .filter((f) => /^image\//.test(f.type));
       if (!files.length) { toast('请拖入图片文件（png / jpg / webp）', 'warn'); return; }
+      if (zone.hasAttribute('data-am-pickimg')) {
+        readImageFile(files[0], (dataUrl) => {
+          const f = amState().form;
+          f.image_uri = Array.isArray(f.image_uri) ? f.image_uri : [];
+          f.image_uri.push(dataUrl);
+          refreshAvatarManager();
+          toast('已拖入形象图片', 'ok');
+        });
+        return;
+      }
       const key = zone.dataset.pickimg;
       const ep = currentEndpoint();
       const f = (ep.fields || []).find((x) => x.k === key);
@@ -2913,8 +3405,112 @@
     });
 
     form.addEventListener('click', (e) => {
-      const avSwitch = e.target.closest('[data-av-switch]');
-      if (avSwitch) { gotoEndpoint(avSwitch.dataset.avSwitch); return; }
+      const gotoEp = e.target.closest('[data-goto-ep]');
+      if (gotoEp) { gotoEndpoint(gotoEp.dataset.gotoEp); return; }
+      /* 人设管理聚合页 */
+      if (currentEndpoint().id === 'avatar-manager') {
+        const amTab = e.target.closest('[data-am-tab]');
+        if (amTab) { amState().tab = amTab.dataset.amTab; refreshAvatarManager(); return; }
+        const amAct = e.target.closest('[data-am]');
+        if (amAct) {
+          const a = amAct.dataset.am;
+          if (a === 'list') amDoList();
+          else if (a === 'create') amDoCreate();
+          else if (a === 'query') amDoQuery();
+          else if (a === 'delete') amDoDelete();
+          return;
+        }
+        const amQuery = e.target.closest('[data-am-query]');
+        if (amQuery) { amGoQuery(amQuery.dataset.amQuery); return; }
+        const amDel = e.target.closest('[data-am-del]');
+        if (amDel) { amGoDel(amDel.dataset.amDel); return; }
+        const amCopy = e.target.closest('[data-am-copy]');
+        if (amCopy) { copyText(amCopy.dataset.amCopy).then((ok) => toast(ok ? '已复制人设 ID' : '复制失败', ok ? 'ok' : 'err')); return; }
+        const amAdd = e.target.closest('[data-am-addimg]');
+        if (amAdd) {
+          const f = amState().form;
+          f.image_uri = Array.isArray(f.image_uri) ? f.image_uri : [];
+          f.image_uri.push('');
+          refreshAvatarManager();
+          return;
+        }
+        const amPick = e.target.closest('[data-am-pickimg]');
+        if (amPick) {
+          pickLocalImage((dataUrl) => {
+            const f = amState().form;
+            f.image_uri = Array.isArray(f.image_uri) ? f.image_uri : [];
+            f.image_uri.push(dataUrl);
+            refreshAvatarManager();
+            toast('已转为 Base64 填入', 'ok');
+          });
+          return;
+        }
+        const amUp = e.target.closest('[data-am-upload]');
+        if (amUp) {
+          const idx = Number(amUp.dataset.amUpload);
+          pickLocalImage((dataUrl) => {
+            const f = amState().form;
+            f.image_uri[idx] = dataUrl;
+            refreshAvatarManager();
+            toast('已转为 Base64 填入', 'ok');
+          });
+          return;
+        }
+        const amRm = e.target.closest('[data-am-rmimg]');
+        if (amRm) {
+          const idx = Number(amRm.dataset.amRmimg);
+          const f = amState().form;
+          f.image_uri = (f.image_uri || []).slice();
+          f.image_uri.splice(idx, 1);
+          refreshAvatarManager();
+          return;
+        }
+        return;
+      }
+      const lpAct = e.target.closest('[data-lp-act]');
+      if (lpAct) {
+        const s = livePreviewState();
+        const act = lpAct.dataset.lpAct;
+        if (act === 'call') {
+          s.connected = !s.connected;
+          refreshLivePreview();
+          toast(s.connected ? '已进入本地预览通话' : '已结束通话', 'ok');
+        } else if (act === 'camera') {
+          s.camera = s.camera === false;
+          refreshLivePreview();
+          toast(s.camera ? '画面已开启' : '画面已关闭（本地预览）', 'ok');
+        } else if (act === 'send') {
+          livePreviewSend();
+        } else if (act === 'role') {
+          const imageInput = $('#paramForm [data-pickimg]');
+          if (imageInput) {
+            imageInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            imageInput.focus();
+            toast('在「形象图片」里填入 URL 或上传本地图片，画面会同步更新', 'ok');
+          }
+        } else if (act === 'fullscreen') {
+          const screen = lpAct.closest('.lp-stage').querySelector('.lp-screen');
+          if (screen && screen.requestFullscreen) screen.requestFullscreen().catch(() => {});
+        }
+        return;
+      }
+      const lpTab = e.target.closest('[data-lp-tab]');
+      if (lpTab) {
+        livePreviewState().tab = lpTab.dataset.lpTab;
+        refreshLivePreview();
+        return;
+      }
+      const lpRatio = e.target.closest('[data-lp-ratio]');
+      if (lpRatio) {
+        livePreviewState().ratio = lpRatio.dataset.lpRatio;
+        refreshLivePreview();
+        return;
+      }
+      const avatarLoad = e.target.closest('[data-avatar-load]');
+      if (avatarLoad) {
+        loadAvatarOptions(true);
+        return;
+      }
       const adv = e.target.closest('[data-adv-toggle]');
       if (adv) {
         const open = !adv.classList.contains('open');
@@ -2922,38 +3518,6 @@
         adv.setAttribute('aria-expanded', String(open));
         const grid = adv.nextElementSibling;
         if (grid) grid.classList.toggle('hidden', !open);
-        return;
-      }
-      const pill = e.target.closest('[data-pills] .pill');
-      if (pill) {
-        const key = pill.closest('[data-pills]').dataset.pills;
-        draftOf(state.endpointId)[key] = pill.dataset.v;
-        scheduleDraftSave();
-        renderForm();
-        renderRequestTab();
-        return;
-      }
-      const tri = e.target.closest('[data-tri] button');
-      if (tri) {
-        const key = tri.closest('[data-tri]').dataset.tri;
-        draftOf(state.endpointId)[key] = tri.dataset.v;
-        scheduleDraftSave();
-        renderForm();
-        renderRequestTab();
-        return;
-      }
-      const chip = e.target.closest('[data-chips] .chip');
-      if (chip) {
-        const key = chip.closest('[data-chips]').dataset.chips;
-        const d = draftOf(state.endpointId);
-        const arr = Array.isArray(d[key]) ? d[key].slice() : [];
-        const idx = arr.indexOf(chip.dataset.v);
-        if (idx >= 0) arr.splice(idx, 1);
-        else arr.push(chip.dataset.v);
-        d[key] = arr;
-        scheduleDraftSave();
-        renderForm();
-        renderRequestTab();
         return;
       }
       const addBtn = e.target.closest('[data-addimg]');
@@ -3866,6 +4430,7 @@
     renderRequestTab();
     renderResponse();
     closeGuide();
+    if (id === 's3-live-create' || id === 's3-component-create') loadAvatarOptions();
   }
 
   /** 把前端的接口定义压成可序列化的 schema，供 Agent 读取 */
@@ -3893,7 +4458,7 @@
       })),
       models: MODEL_SPECS,
       errorHints: ERROR_HINTS,
-      endpoints: ENDPOINTS.map((ep) => ({
+      endpoints: ENDPOINTS.filter((ep) => !ep.virtual).map((ep) => ({
         id: ep.id,
         group: ep.group,
         name: ep.name,
@@ -4014,7 +4579,7 @@
   function guideStartHTML() {
     const steps = [
       ['配置 Key', '点右上角齿轮「设置」→ 新增配置，填名称与 API Key；同一面板里还能切深色 / 浅色。国内用 <code>api.vidu.cn</code>，海外改成 <code>api.vidu.com</code>。'],
-      ['选接口', '侧栏按「视频生成 / 图像生成 / 音频生成 / 数字人 / 实时互动 / 记忆库 / 账户与任务」分组，共 ' + ENDPOINTS.length + ' 个接口。手机端点左上角菜单打开。'],
+      ['选接口', '侧栏按「视频生成 / 图像生成 / 音频生成 / 数字人 / 记忆库 / 账户与任务」分组，共 ' + ENDPOINTS.filter((ep) => !ep.virtual).length + ' 个接口。手机端点左上角菜单打开。'],
       ['填参数', '提示词在卡片最上方；种子、水印、回调等在「高级参数」里，不展开也能发送。图片可点击或拖拽，自动转 Base64。'],
       ['发送请求', '点「发送」或按 <kbd>Ctrl</kbd> + <kbd>Enter</kbd>。缺必填项会直接提示，不会发出空请求。'],
       ['看结果', '「响应」看状态码与 JSON，「请求」可一键复制 cURL，「历史」保留最近 30 次。'],
@@ -4082,7 +4647,7 @@
     const secs = navSections();
     return `
       <div class="guide-sec">
-        <h3>接口速查<span class="gd-count">${ENDPOINTS.length}</span></h3>
+        <h3>接口速查<span class="gd-count">${ENDPOINTS.filter((ep) => !ep.virtual).length}</span></h3>
         <p class="gd-lead">按「${secs.map((s) => esc(s.name)).join(' / ')}」分类，点任意一行即可切到该接口。</p>
       </div>
       ${secs.map((sec) => `
@@ -4225,6 +4790,7 @@
     renderResponse();
     renderHistory();
     bindEvents();
+    if (state.endpointId === 's3-live-create' || state.endpointId === 's3-component-create') loadAvatarOptions();
     // 把接口定义同步给本地 Agent 接口（失败不影响使用）
     setTimeout(syncAgentSchema, 400);
 
